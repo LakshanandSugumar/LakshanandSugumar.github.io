@@ -1,15 +1,24 @@
 ---
-title: Module Components Selection
+title: Module's Selected Major Components
 ---
 
-## Module's Major Components Selection
-The following sections document the selection process for the different major components necessary .....
+## Module's Selected Major Components
 
-### Microcontroller
+The following sections are the selected major components necessary for  .....
 
-jblknu
+### Selected Microcontroller
 
-**For each of the following sections, use one of the two sylte given near the end. *REMOVE THIS NOTE***
+The selected Microcontroller is ....
+
+> For PIC
+
+For details on ... (add YOUR Words) ... in ["Appendix - PIC Selection Process"](https://embedded-systems-design.github.io/EGR314DataSheetTemplate/Appendix/pic-table/) section of the datasheet.  
+
+> For ESP32
+
+For details on ... (add YOUR Words) ... in ["Appendix - ESP32 Selection Process"](https://embedded-systems-design.github.io/EGR314DataSheetTemplate/Appendix/esp-32-table/) section of the datasheet.
+
+>**For each of the following sections, use <ins>one of the two styles</ins> given near the end. *REMOVE THIS NOTE***
 
 ### Power Managament
 
