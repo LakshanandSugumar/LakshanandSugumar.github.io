@@ -218,8 +218,8 @@ body{background:#05140d}
 <div class="hero-wrap" id="heroWrap">
   <section class="hero wrap">
     <h1>Robots doing things,<br>in simulation.</h1>
-    <p>Every card is a run that worked: one we recorded ourselves, or the project's own video. Pick one, copy one command, and see it run.</p>
-    <div class="stats"><div><b id="totalCount">–</b><span>Runs</span></div><div><b id="oursCount">–</b><span>Recorded by us</span></div><div><b id="laptopCount">–</b><span>Run on a laptop</span></div></div>
+    <p>Every card is a run that worked: one Laksh recorded, or the project's own video. Pick one, copy one command, and see it run.</p>
+    <div class="stats"><div><b id="totalCount">–</b><span>Runs</span></div><div><b id="oursCount">–</b><span>Laksh</span></div><div><b id="laptopCount">–</b><span>Run on a laptop</span></div></div>
     <form class="search" id="searchForm" role="search">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
       <input id="q" type="search" placeholder="Search: humanoid walk, franka, drone, kitchen…" autocomplete="off" aria-label="Search runs">
@@ -232,7 +232,7 @@ body{background:#05140d}
 <main id="app" class="wrap"></main>
 
 <footer class="site"><div class="wrap">
-  Runs marked “Recorded by us” were recorded on a CPU-only machine with the exact command on each page. Other videos and clips belong to their projects and are credited on each page. Data lives in <a href="demos.json">demos.json</a>. Curated by <a href="https://www.lakshanand.dev/">Lakshanand Sugumar</a>.
+  Runs marked “Laksh” were recorded by Laksh on a CPU-only machine with the exact command on each page. Other videos and clips belong to their projects and are credited on each page. Data lives in <a href="demos.json">demos.json</a>. Curated by <a href="https://www.lakshanand.dev/">Lakshanand Sugumar</a>.
 </div></footer>
 </div>
 
@@ -257,7 +257,7 @@ function media(d){
 }
 function card(d){
   return `<a class="card" href="#p-${d.id}" data-gif="${esc(d.gif||"")}" data-yt="${esc(d.yt||"")}" data-img="${esc(d.poster||"")}">
-    <div class="ph">${media(d)}<div class="tagb"><span class="${d.ours?"ours":""}">${d.ours?"● Recorded by us":"▶ "+esc(d.verified)}</span></div></div>
+    <div class="ph">${media(d)}<div class="tagb"><span class="${d.ours?"ours":""}">${d.ours?"● Laksh":"▶ "+esc(d.verified)}</span></div></div>
     <div class="body"><h3>${esc(d.title)}</h3><div class="mk">${esc(d.type)} · ${esc(d.task)} · ${esc(d.sim)}</div>
       <div class="row"><em class="need ${d.needs==="Laptop"?"":"gpu"}">${NEED[d.needs]}</em><button class="runbtn" data-run="${esc(d.id)}">Run this</button></div></div></a>`;
 }
@@ -270,7 +270,7 @@ function renderList(){
   const filtered=state.q||state.type||state.task||state.needs;
   if(!filtered&&!state.all){
     const ours=D.filter(d=>d.ours),rest=D.filter(d=>!d.ours).sort((a,b)=>(b.stars||0)-(a.stars||0));
-    $("#app").innerHTML=`<section class="sec"><div class="sec-h"><h2>Recorded by us</h2><span>${ours.length} runs we simulated ourselves, each with the command that made it</span></div><div class="grid">${ours.map(card).join("")}</div></section>
+    $("#app").innerHTML=`<section class="sec"><div class="sec-h"><h2>Laksh</h2><span>${ours.length} runs Laksh simulated, each with the command that made it</span></div><div class="grid">${ours.map(card).join("")}</div></section>
       <section class="sec"><div class="sec-h"><h2>From the projects</h2><span>${rest.length} runs shown with the project's own video, most-starred first</span></div><div class="grid">${rest.slice(0,12).map(card).join("")}</div>
       <div class="more-row"><button class="btn" id="showAll">Show all ${D.length} runs</button></div></section>`;
     return;
@@ -288,7 +288,7 @@ function renderProduct(d){
    <div class="ppgrid">
     <div><div class="stage" id="stage"></div><div class="cap" id="cap"></div></div>
     <div class="info">
-     <div class="kick">${d.ours?"Recorded by us":esc(d.verified)} · ${NEED[d.needs]}</div>
+     <div class="kick">${d.ours?"Laksh":esc(d.verified)} · ${NEED[d.needs]}</div>
      <h1>${esc(d.title)}</h1>
      ${d.result?`<p class="lead">${esc(d.result)}</p>`:d.desc?`<p class="lead">${esc(d.desc)}</p>`:""}
      <div class="runbox"><div class="runlab">Run this</div><div class="cmd"><code id="cmd">${esc(d.run)}</code><button id="copy">Copy</button></div>
