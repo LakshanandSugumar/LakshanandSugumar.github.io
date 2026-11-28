@@ -1,0 +1,1 @@
+robot=2x diff-drive vehicles (vehicle_blue, vehicle_green) | task=drive on cmd_vel (diff_drive example world) | controller=DiffDrive system plugin, constant Twist commands | sim=Gazebo Harmonic gz-sim 8.10.0 (conda-forge, macOS arm64) | success=True (odometry displacement after 20s: blue 6.66 m, green 10.27 m; 740 camera frames)

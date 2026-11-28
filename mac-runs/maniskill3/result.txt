@@ -1,0 +1,1 @@
+robot=Franka Panda | task=PickCube-v1 (pick cube, bring to goal) | controller=scripted pd_ee_delta_pos waypoints (mplib motion planner unavailable on macOS arm64) | sim=ManiSkill 3.0.1 CPU backend | success=True (env success flag; cube-to-goal distance 0.0060 m, threshold 0.025 m)

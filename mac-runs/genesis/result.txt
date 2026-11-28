@@ -1,0 +1,1 @@
+robot=Franka Panda | task=pick and lift 4cm cube | controller=IK + PD position control, force gripper | sim=Genesis 1.4.5 (Metal) | success=True (final cube height 0.281 m, start 0.020 m, threshold 0.15 m)
