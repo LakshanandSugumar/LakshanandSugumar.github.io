@@ -269,8 +269,9 @@ function renderList(){
   $("#heroWrap").hidden=false;
   const filtered=state.q||state.type||state.task||state.needs;
   if(!filtered&&!state.all){
-    const picks=START.map(id=>D.find(d=>d.id===id)).filter(Boolean);
-    $("#app").innerHTML=`<section class="sec"><div class="sec-h"><h2>Start here</h2><span>${picks.length} runs that are easy to try</span></div><div class="grid">${picks.map(card).join("")}</div>
+    const ours=D.filter(d=>d.ours),rest=D.filter(d=>!d.ours).sort((a,b)=>(b.stars||0)-(a.stars||0));
+    $("#app").innerHTML=`<section class="sec"><div class="sec-h"><h2>Recorded by us</h2><span>${ours.length} runs we simulated ourselves, each with the command that made it</span></div><div class="grid">${ours.map(card).join("")}</div></section>
+      <section class="sec"><div class="sec-h"><h2>From the projects</h2><span>${rest.length} runs shown with the project's own video, most-starred first</span></div><div class="grid">${rest.slice(0,12).map(card).join("")}</div>
       <div class="more-row"><button class="btn" id="showAll">Show all ${D.length} runs</button></div></section>`;
     return;
   }
