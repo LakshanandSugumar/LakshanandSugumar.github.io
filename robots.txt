@@ -1,6 +1,4 @@
 User-agent: *
-Allow: /projects/
-Allow: /og/
-Disallow: /
+Allow: /
 
 Sitemap: https://lakshanandsugumar.github.io/projects/sitemap.xml
