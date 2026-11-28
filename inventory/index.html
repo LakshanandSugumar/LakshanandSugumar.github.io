@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="description" content="Laksh's inventory of robot simulators, benchmarks, robot models, datasets and policies, with demos and source downloads."><link rel="icon" href="https://lakshanandsugumar.github.io/og/icon-48.png"><style>html,body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><link rel="icon" href="https://lakshanandsugumar.github.io/og/icon-48.png"><style>html,body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Laksh's Inventory</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -178,6 +178,28 @@ body{background:#05140d}
 .ph iframe.on{opacity:1}
 .card.playing .ph img{transform:scale(1.045)}
 .card.playing .tagb span:first-child{background:rgba(255,255,255,.92);color:#0a0a0a}
+
+/* simple run inventory */
+.bar nav{display:none}
+.filters{display:flex;flex-direction:column;gap:10px;margin:6px 0 30px}
+.filters .seg{-webkit-mask:none;flex-wrap:wrap;overflow:visible;align-items:center}
+.seglab{width:70px;flex:none;font-size:12px;color:var(--tx3);letter-spacing:.08em;text-transform:uppercase}
+.ph video{width:100%;height:100%;object-fit:cover;display:block;background:#000;transition:transform .9s var(--ease)}
+.card:hover .ph video{transform:scale(1.03)}
+.tagb span.ours{background:rgba(201,162,74,.92);color:#0a0a0a}
+.runbtn{border:1px solid rgba(219,230,211,.25);background:rgba(255,255,255,.06);border-radius:999px;padding:5px 12px;font-size:12.5px;font-weight:500;cursor:pointer;color:var(--tx);transition:background .25s,color .25s}
+.runbtn:hover{background:var(--tx);color:#0a0a0a}
+.need{font-style:normal}
+.need.gpu{color:#e5b866}
+.more-row{display:flex;justify-content:center;margin-top:30px}
+.sec-h .chip{margin-left:auto}
+.stage video,.stage iframe{width:100%;height:100%;object-fit:contain;border:0;background:#000}
+.runbox{margin:0 0 22px}
+.runlab{font-size:12.5px;color:var(--tx3);letter-spacing:.08em;text-transform:uppercase;font-weight:500;margin-bottom:8px}
+.runbox .cmd{margin-top:0;align-items:flex-start}
+.runbox .cmd code{white-space:pre-wrap;word-break:break-all;padding:6px 0;line-height:1.55}
+.acts{margin-top:22px}
+@media (max-width:600px){.seglab{width:100%}}
 </style>
 
 </head><body>
@@ -195,209 +217,128 @@ body{background:#05140d}
 
 <div class="hero-wrap" id="heroWrap">
   <section class="hero wrap">
-    <h1>Every robot simulation,<br>in one place.</h1>
-    <p>Simulators, benchmarks, robot models, datasets and trained policies I've collected. Each one has a demo and a direct link to its source.</p>
-    <div class="stats"><div><b id="totalCount">–</b><span>Projects</span></div><div><b id="demoCount">–</b><span>With demos</span></div><div><b id="nvCount">–</b><span>NVIDIA Isaac</span></div></div>
+    <h1>Robots doing things,<br>in simulation.</h1>
+    <p>Every card is a run that worked: one we recorded ourselves, or the project's own video. Pick one, copy one command, and see it run.</p>
+    <div class="stats"><div><b id="totalCount">–</b><span>Runs</span></div><div><b id="oursCount">–</b><span>Recorded by us</span></div><div><b id="laptopCount">–</b><span>Run on a laptop</span></div></div>
     <form class="search" id="searchForm" role="search">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
-      <input id="q" type="search" placeholder="Search humanoid, mujoco, drone, isaac…" autocomplete="off" aria-label="Search the inventory">
+      <input id="q" type="search" placeholder="Search: humanoid walk, franka, drone, kitchen…" autocomplete="off" aria-label="Search runs">
       <kbd>/</kbd>
     </form>
   </section>
-  <div class="wrap"><div class="tools">
-    <div class="seg" id="seg" role="group" aria-label="Category"></div>
-    <button class="pill" id="ft">Filters</button>
-    <select id="sort" aria-label="Sort"><option value="stars">Most popular</option><option value="demo">Demos first</option><option value="name">Name A–Z</option></select>
-  </div><div id="chips"></div></div>
+  <div class="wrap"><div class="filters" id="filters"></div></div>
 </div>
 
 <main id="app" class="wrap"></main>
 
 <footer class="site"><div class="wrap">
-  Every project links to its official source. Photos and demo clips are downscaled from each project's README, GitHub preview card or official YouTube video, with credit on each page. All trademarks and media belong to their owners. Data lives in <a href="catalog.json">catalog.json</a>. Curated by <a href="https://www.lakshanand.dev/">Lakshanand Sugumar</a>.
+  Runs marked “Recorded by us” were recorded on a CPU-only machine with the exact command on each page. Other videos and clips belong to their projects and are credited on each page. Data lives in <a href="demos.json">demos.json</a>. Curated by <a href="https://www.lakshanand.dev/">Lakshanand Sugumar</a>.
 </div></footer>
 </div>
 
-<div class="scrim" id="scrim"></div>
-<aside class="drawer" id="drawer" aria-label="Filters" aria-hidden="true">
-  <header><b>Filters</b><button class="x" id="closeF" aria-label="Close filters">✕</button></header>
-  <div class="scroll" id="fbody"></div>
-  <footer><button class="btn" id="clear">Clear all</button><button class="btn primary" id="doneF">Show results</button></footer>
-</aside>
-
 <script>
-const CATS=["Simulator","Benchmark","Robot models","Dataset","Policy / model","Framework","Tools"];
-const CAT_LABEL={"Simulator":"Simulators","Benchmark":"Benchmarks","Robot models":"Robot models","Dataset":"Datasets","Policy / model":"Policies","Framework":"Frameworks","Tools":"Tools"};
-const CAT_SUB={"Simulator":"Physics engines and full simulators","Benchmark":"Task suites and evaluation environments","Robot models":"URDF, MJCF and robot description packs","Dataset":"Demonstrations, logs and data generators","Policy / model":"Pretrained policies, VLAs and world models","Framework":"Training stacks and learning frameworks","Tools":"Planners, retargeting, SLAM and utilities"};
-const ENGINES=[["MuJoCo",/mujoco|robosuite|mjx|dm.control/i],["Isaac Sim / Isaac Lab",/isaac sim|isaac lab|omnigibson|omniverse|replicator/i],["Isaac Gym",/isaac ?gym/i],["PhysX / Warp / Newton",/physx|warp|newton/i],["PyBullet / Bullet",/bullet/i],["Gazebo",/gazebo|sitl/i],["ROS / ROS 2",/\bros\b|ros 2/i],["Unity",/unity/i],["Unreal Engine",/unreal|carla/i],["SAPIEN",/sapien/i],["Habitat",/habitat/i],["CoppeliaSim",/coppelia/i],["Genesis",/genesis/i],["JAX / Brax",/jax|brax/i],["Real robot / real data",/real/i]];
-const PERMISSIVE=/^(MIT|Apache|BSD|CC0)/i, COPYLEFT=/GPL|CC-BY-SA/i;
-let DATA=[], state={q:"",cat:"",nv:false,robots:new Set(),engines:new Set(),tasks:new Set(),lic:new Set(),demo:false,active:false,sort:"stars"}, expanded={};
+const TYPES=["Arm","Humanoid","Legged","Drone","Car"], TASKS=["Manipulation","Locomotion","Flying","Driving","Navigation"];
+const NEED={Laptop:"Runs on a laptop",GPU:"Needs a GPU",Real:"Needs a real robot or ROS"},PILL={Laptop:"Laptop",GPU:"Needs GPU",Real:"Real robot / ROS"};
+let D=[],START=[],state={q:"",type:"",task:"",needs:"",all:false};
 const $=s=>document.querySelector(s), esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const fmt=n=>n>=1000?(n/1000).toFixed(n>=10000?0:1).replace(/\.0$/,"")+"k":String(n);
-const engOf=it=>ENGINES.filter(([,re])=>re.test(it.engine)).map(([n])=>n);
-const licOf=it=>!it.license?"See repository":PERMISSIVE.test(it.license)?"Permissive (MIT / Apache / BSD)":COPYLEFT.test(it.license)?"Copyleft (GPL / LGPL / CC-BY-SA)":"Other / custom";
-const hasDemo=it=>!!(it.video||it.gif);
 const ytUrl=id=>"https://www.youtube.com/watch?v="+id;
 const initials=n=>n.split(/\s+/).map(w=>w[0]).join("").slice(0,3);
-
-function matches(it,skip){
-  if(state.cat&&it.category!==state.cat)return false;
-  if(state.nv&&!it.nvidia)return false;
-  if(state.demo&&!hasDemo(it))return false;
-  if(state.active&&it.archived)return false;
-  if(skip!=="robots"&&state.robots.size&&!it.robots.some(r=>state.robots.has(r)))return false;
-  if(skip!=="engines"&&state.engines.size&&!engOf(it).some(e=>state.engines.has(e)))return false;
-  if(skip!=="tasks"&&state.tasks.size&&!it.tasks.some(t=>state.tasks.has(t)))return false;
-  if(skip!=="lic"&&state.lic.size&&!state.lic.has(licOf(it)))return false;
-  if(state.q){const hay=[it.name,it.desc,it.maker,it.category,it.engine,...it.robots,...it.tasks,it.nvidia?"nvidia isaac":""].join(" ").toLowerCase();
+function matches(d){
+  if(state.type&&d.type!==state.type)return false;
+  if(state.task&&d.task!==state.task)return false;
+  if(state.needs&&d.needs!==state.needs)return false;
+  if(state.q){const hay=[d.title,d.robot,d.type,d.task,d.sim,d.policy,d.dataset,d.desc,d.maker,d.verified].join(" ").toLowerCase();
     if(!state.q.toLowerCase().split(/\s+/).filter(Boolean).every(w=>hay.includes(w)))return false;}
   return true;
 }
-function counts(key,fn){const m=new Map();DATA.filter(it=>matches(it,key)).forEach(it=>fn(it).forEach(v=>m.set(v,(m.get(v)||0)+1)));return m;}
-function img(it){return it.image?`<img src="${esc(it.image)}" alt="" loading="lazy">`:`<div class="fallback">${esc(initials(it.name))}</div>`}
-function card(it){
-  const demo=it.video?"Video":it.gif?"Clip":"";
-  return `<a class="card" href="#p-${it.id}" data-gif="${esc(it.gif||"")}" data-yt="${esc(it.video?it.video.youtube:"")}" data-img="${esc(it.image||"")}">
-    <div class="ph">${img(it)}<div class="tagb">${demo?`<span>▶ ${demo}</span>`:""}${it.nvidia_official?`<span>NVIDIA</span>`:""}${it.archived?`<span>Archived</span>`:""}</div></div>
-    <div class="body"><h3>${esc(it.name)}</h3><div class="mk">${esc(it.maker)} · ${esc(it.engine)}</div>
-      <div class="row"><em>${esc(it.robots.slice(0,2).join(", "))}</em><span>${it.stars?`★ ${fmt(it.stars)}`:"Official site"}</span></div></div></a>`;
+function media(d){
+  if(d.video)return `<video src="${esc(d.video)}" poster="${esc(d.poster)}" muted loop playsinline preload="none"></video>`;
+  return d.poster?`<img src="${esc(d.poster)}" alt="" loading="lazy">`:`<div class="fallback">${esc(initials(d.title))}</div>`;
 }
-function fgroup(key,title,map,limit=8){
-  const set=state[key], all=[...map.entries()].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
-  [...set].forEach(v=>{if(!map.has(v))all.push([v,0])});
-  const show=expanded[key]?all:all.slice(0,limit);
-  return `<div class="fgroup"><h3>${title}</h3>${show.map(([v,c])=>`<label><input type="checkbox" data-f="${key}" value="${esc(v)}" ${set.has(v)?"checked":""}>${esc(v)}<span class="c">${c}</span></label>`).join("")}
-  ${all.length>limit?`<button class="more" data-more="${key}">${expanded[key]?"Show less":`Show all ${all.length}`}</button>`:""}</div>`;
+function card(d){
+  return `<a class="card" href="#p-${d.id}" data-gif="${esc(d.gif||"")}" data-yt="${esc(d.yt||"")}" data-img="${esc(d.poster||"")}">
+    <div class="ph">${media(d)}<div class="tagb"><span class="${d.ours?"ours":""}">${d.ours?"● Recorded by us":"▶ "+esc(d.verified)}</span></div></div>
+    <div class="body"><h3>${esc(d.title)}</h3><div class="mk">${esc(d.type)} · ${esc(d.task)} · ${esc(d.sim)}</div>
+      <div class="row"><em class="need ${d.needs==="Laptop"?"":"gpu"}">${NEED[d.needs]}</em><button class="runbtn" data-run="${esc(d.id)}">Run this</button></div></div></a>`;
 }
-function sorter(){const s=state.sort;return s==="name"?(a,b)=>a.name.localeCompare(b.name):s==="demo"?(a,b)=>(hasDemo(b)-hasDemo(a))||b.stars-a.stars:(a,b)=>b.stars-a.stars;}
-function activeFilters(){return [...[...state.robots].map(v=>["robots",v]),...[...state.engines].map(v=>["engines",v]),...[...state.tasks].map(v=>["tasks",v]),...[...state.lic].map(v=>["lic",v])];}
-function renderFilters(){
-  $("#fbody").innerHTML=`<div class="fgroup"><h3>Show</h3>
-     <label><input type="checkbox" id="fDemo" ${state.demo?"checked":""}>Has a demo video or clip</label>
-     <label><input type="checkbox" id="fActive" ${state.active?"checked":""}>Hide archived projects</label></div>
-    ${fgroup("robots","Robot type",counts("robots",it=>it.robots),10)}
-    ${fgroup("engines","Simulator",counts("engines",engOf),8)}
-    ${fgroup("tasks","Task",counts("tasks",it=>it.tasks),8)}
-    ${fgroup("lic","License",counts("lic",it=>[licOf(it)]),6)}`;
-  const n=activeFilters().length+(state.demo?1:0)+(state.active?1:0);
-  $("#ft").textContent=n?`Filters · ${n}`:"Filters";
-  $("#ft").setAttribute("aria-pressed",n?"true":"false");
+function seg(name,vals,label){
+  return `<div class="seg" role="group" aria-label="${label}"><span class="seglab">${label}</span><button class="pill" data-f="${name}" data-v="" aria-pressed="${!state[name]}">All</button>${vals.map(v=>`<button class="pill" data-f="${name}" data-v="${esc(v)}" aria-pressed="${state[name]===v}">${PILL[v]||esc(v)}</button>`).join("")}</div>`;
 }
-function renderNav(){
-  const n=c=>DATA.filter(it=>it.category===c).length, all=!state.cat&&!state.nv;
-  $("#seg").innerHTML=`<button class="pill" data-cat="" aria-pressed="${all}">All<small>${DATA.length}</small></button>`+CATS.map(c=>`<button class="pill" data-cat="${esc(c)}" aria-pressed="${state.cat===c}">${CAT_LABEL[c]}<small>${n(c)}</small></button>`).join("")+`<button class="pill" data-nv="1" aria-pressed="${state.nv}">NVIDIA Isaac<small>${DATA.filter(d=>d.nvidia).length}</small></button>`;
-  $("#topnav").innerHTML=CATS.slice(0,5).map(c=>`<button data-cat="${esc(c)}" aria-pressed="${state.cat===c}">${CAT_LABEL[c]}</button>`).join("")+`<button data-nv="1" aria-pressed="${state.nv}">NVIDIA</button>`;
-}
+function renderFilters(){$("#filters").innerHTML=seg("type",TYPES,"Robot")+seg("task",TASKS,"Task")+seg("needs",["Laptop","GPU","Real"],"Runs on");}
 function renderList(){
   $("#heroWrap").hidden=false;
-  const list=DATA.filter(it=>matches(it)).sort(sorter());
-  const act=activeFilters();
-  $("#chips").innerHTML=act.length||state.q||state.demo||state.active?`<div class="chips">${state.q?`<button class="chip" data-rmq="1">“${esc(state.q)}” ✕</button>`:""}${act.map(([k,v])=>`<button class="chip" data-rm="${k}" data-v="${esc(v)}">${esc(v)} ✕</button>`).join("")}${state.demo?`<button class="chip" data-rmb="demo">With demo ✕</button>`:""}${state.active?`<button class="chip" data-rmb="active">No archived ✕</button>`:""}</div>`:"";
-  const secs=CATS.map(c=>[c,list.filter(it=>it.category===c)]).filter(([,l])=>l.length);
-  $("#app").innerHTML=secs.length?secs.map(([c,l])=>`<section class="sec"><div class="sec-h"><h2>${esc(CAT_LABEL[c])}</h2><span>${l.length}</span></div><div class="grid">${l.map(card).join("")}</div></section>`).join("")
-     :`<div class="empty">Nothing matches yet. Try a broader word like “arm” or “driving”, or clear the filters.</div>`;
-  $("#sort").value=state.sort;
+  const filtered=state.q||state.type||state.task||state.needs;
+  if(!filtered&&!state.all){
+    const picks=START.map(id=>D.find(d=>d.id===id)).filter(Boolean);
+    $("#app").innerHTML=`<section class="sec"><div class="sec-h"><h2>Start here</h2><span>${picks.length} runs that are easy to try</span></div><div class="grid">${picks.map(card).join("")}</div>
+      <div class="more-row"><button class="btn" id="showAll">Show all ${D.length} runs</button></div></section>`;
+    return;
+  }
+  const list=D.filter(matches).sort((a,b)=>(b.ours-a.ours)||((b.stars||0)-(a.stars||0)));
+  $("#app").innerHTML=`<section class="sec"><div class="sec-h"><h2>${filtered?"Results":"All runs"}</h2><span>${list.length}</span>${filtered?`<button class="chip" id="clear">Clear</button>`:""}</div>
+    ${list.length?`<div class="grid">${list.map(card).join("")}</div>`:`<div class="empty">Nothing matches yet. Try a broader word like “arm” or “walk”.</div>`}</section>`;
 }
-function renderProduct(it){
+function renderProduct(d){
   $("#heroWrap").hidden=true;
-  const media=[];
-  if(it.gif)media.push({k:"gif",src:it.gif,label:"Demo clip",credit:it.gif_credit});
-  if(it.video)media.push({k:"video",src:it.video.poster||it.image,label:"Video",credit:ytUrl(it.video.youtube)});
-  if(it.image&&!media.some(m=>m.src===it.image))media.push({k:"img",src:it.image,label:"Photo",credit:it.image_credit});
-  if(!media.length)media.push({k:"none"});
-  const sim=DATA.filter(o=>o.id!==it.id&&o.robots.some(r=>it.robots.includes(r))&&(o.category===it.category||o.engine===it.engine)).sort((a,b)=>b.stars-a.stars).slice(0,10);
-  const dl=it.zip||it.download, cmd=it.install;
+  const rel=D.filter(o=>o.id!==d.id&&o.type===d.type&&o.task===d.task).sort((a,b)=>(b.ours-a.ours)||((b.stars||0)-(a.stars||0))).slice(0,8);
+  const row=(k,v)=>v&&v!=="See project"&&v!=="—"?`<dt>${k}</dt><dd>${esc(v)}</dd>`:"";
   $("#app").innerHTML=`<div class="pp">
-   <nav class="crumbs" aria-label="Breadcrumb"><a href="#">Inventory</a><span>/</span><a href="#" data-gocat="${esc(it.category)}">${esc(CAT_LABEL[it.category])}</a></nav>
+   <nav class="crumbs" aria-label="Breadcrumb"><a href="#">Inventory</a><span>/</span><a href="#" data-go="${esc(d.type)}">${esc(d.type)}</a></nav>
    <div class="ppgrid">
-    <div><div class="stage" id="stage"></div>
-     ${media.length>1?`<div class="thumbs">${media.map((m,i)=>`<button data-m="${i}" aria-label="Show ${m.label}"><img src="${esc(m.src)}" alt=""><em>${m.k==="video"?"▶ Video":m.k==="gif"?"▶ Clip":"Photo"}</em></button>`).join("")}</div>`:""}
-     <div class="cap" id="cap"></div></div>
+    <div><div class="stage" id="stage"></div><div class="cap" id="cap"></div></div>
     <div class="info">
-     <div class="kick">${esc(it.category)}${it.nvidia_official?" · NVIDIA":""}${it.archived?" · Archived":""}</div>
-     <h1>${esc(it.name)}</h1>
-     <div class="by">${esc(it.maker)}${it.repo?` · <a href="${esc(it.repo)}" target="_blank" rel="noopener">${esc(it.repo.replace("https://github.com/",""))}</a>`:""}${it.stars?` · ★ ${it.stars.toLocaleString()}`:""}</div>
-     <p class="lead">${esc(it.desc)}</p>
-     <div class="acts">
-      ${dl?`<a class="btn primary" href="${esc(dl)}" target="_blank" rel="noopener">${it.zip?"Download source":"Go to download page"}</a>`:""}
-      ${it.repo?`<a class="btn" href="${esc(it.repo)}" target="_blank" rel="noopener">Source files</a>`:""}
-      ${it.homepage?`<a class="btn" href="${esc(it.homepage)}" target="_blank" rel="noopener">Docs</a>`:""}
-      ${it.video?`<a class="btn" href="${esc(ytUrl(it.video.youtube))}" target="_blank" rel="noopener">▶ Watch demo</a>`:""}
-     </div>
-     ${cmd?`<div class="cmd"><code id="cmd">${esc(cmd)}</code><button id="copy">Copy</button></div>`:""}
-     ${it.zip?`<div class="note">Zip of the latest ${esc(it.branch)} branch, straight from GitHub.</div>`:""}
-     <dl class="specs">
-      <dt>Robots</dt><dd>${it.robots.map(esc).join(", ")}</dd>
-      <dt>Tasks</dt><dd>${it.tasks.map(esc).join(", ")}</dd>
-      <dt>Simulator</dt><dd>${esc(it.engine)}</dd>
-      <dt>License</dt><dd>${esc(it.license||"Custom or unspecified, check the repository")}</dd>
-      ${it.homepage?`<dt>Website</dt><dd><a href="${esc(it.homepage)}" target="_blank" rel="noopener">${esc(it.homepage.replace(/^https?:\/\//,"").replace(/\/$/,""))}</a></dd>`:""}
-     </dl>
+     <div class="kick">${d.ours?"Recorded by us":esc(d.verified)} · ${NEED[d.needs]}</div>
+     <h1>${esc(d.title)}</h1>
+     ${d.result?`<p class="lead">${esc(d.result)}</p>`:d.desc?`<p class="lead">${esc(d.desc)}</p>`:""}
+     <div class="runbox"><div class="runlab">Run this</div><div class="cmd"><code id="cmd">${esc(d.run)}</code><button id="copy">Copy</button></div>
+      <div class="note">${d.ours?"This is the exact command that made the video above. No GPU needed.":"Install command from the project. Follow its docs for the demo."}</div></div>
+     <dl class="specs">${row("Robot",d.robot)}${row("Task",d.task)}${row("Simulator",d.sim)}${row("Policy",d.policy)}${row("Dataset",d.dataset)}${row("Robot model",d.model)}${row("License",d.license)}</dl>
+     <div class="acts">${(d.links||[]).map(([k,u])=>`<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">${esc(k)}</a>`).join("")}</div>
     </div>
    </div>
-   ${sim.length?`<section class="related"><div class="sec-h"><h2>Related</h2><span>Same robots, category or simulator</span></div><div class="row-scroll">${sim.map(card).join("")}</div></section>`:""}
-   <div class="credits"><b style="color:var(--tx2);font-weight:500">Media credits</b>
-     ${media.filter(m=>m.credit).map(m=>`<div>${m.label}: <a href="${esc(m.credit)}" target="_blank" rel="noopener">${esc(m.credit)}</a></div>`).join("")}
-     ${it.video?`<div>Video “${esc(it.video.title)}” by ${esc(it.video.channel)} on YouTube.</div>`:""}
-     ${(it.readme_videos||[]).map(u=>`<div>More video in the README: <a href="${esc(u)}" target="_blank" rel="noopener">${esc(u)}</a></div>`).join("")}
-     ${!media.some(m=>m.credit)?`<div>No official media found. See the project page for screenshots.</div>`:""}
-   </div></div>`;
-  const show=i=>{const m=media[i];const st=$("#stage");
-    if(m.k==="none"){st.innerHTML=`<div class="fallback">${esc(initials(it.name))}</div>`;$("#cap").textContent="";return;}
-    st.innerHTML=`<img src="${esc(m.src)}" alt="${esc(it.name)} ${m.label}">`+(m.k==="video"?`<a class="play" href="${esc(ytUrl(it.video.youtube))}" target="_blank" rel="noopener"><span><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>Play on YouTube</span></a>`:"");
-    $("#cap").innerHTML=m.k==="video"?`“${esc(it.video.title)}”, ${esc(it.video.channel)}`:m.k==="gif"?"Demo clip from the official README":it.image_kind==="github-card"?"GitHub repository preview":it.image_kind==="video"?"Frame from the official video":"Image from the official README";
-    document.querySelectorAll(".thumbs button").forEach((b,j)=>b.setAttribute("aria-current",j===i?"true":"false"));};
-  show(0);
-  document.querySelectorAll(".thumbs button").forEach(b=>b.onclick=()=>show(+b.dataset.m));
-  const cp=$("#copy");if(cp)cp.onclick=async e=>{try{await navigator.clipboard.writeText(cmd);e.target.textContent="Copied"}catch(_){const r=document.createRange();r.selectNodeContents($("#cmd"));const s=getSelection();s.removeAllRanges();s.addRange(r);e.target.textContent="Selected"}setTimeout(()=>e.target.textContent="Copy",1600)};
+   ${rel.length?`<section class="related"><div class="sec-h"><h2>More ${esc(d.type.toLowerCase())} ${esc(d.task.toLowerCase())}</h2></div><div class="row-scroll">${rel.map(card).join("")}</div></section>`:""}
+   ${!d.ours&&d.credit?`<div class="credits">Media from <a href="${esc(d.credit)}" target="_blank" rel="noopener">${esc(d.credit)}</a>${d.vtitle?` · Video “${esc(d.vtitle)}” by ${esc(d.vchan)}`:""}</div>`:""}
+  </div>`;
+  const st=$("#stage");
+  if(d.video){st.innerHTML=`<video src="${esc(d.video)}" poster="${esc(d.poster)}" autoplay muted loop playsinline controls></video>`;$("#cap").textContent="Our recording, real time, CPU only.";}
+  else if(d.yt&&YT_OK){st.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${esc(d.yt)}?autoplay=1&mute=1&loop=1&playlist=${esc(d.yt)}&rel=0&modestbranding=1&playsinline=1" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen title="Demo video"></iframe>`;$("#cap").textContent=d.vtitle?`“${d.vtitle}”, ${d.vchan}`:"";}
+  else if(d.gif){st.innerHTML=`<img src="${esc(d.gif)}" alt="${esc(d.title)} demo">`;$("#cap").textContent="Demo clip from the official README.";}
+  else if(d.poster){st.innerHTML=`<img src="${esc(d.poster)}" alt="${esc(d.title)}">`+(d.yt?`<a class="play" href="${ytUrl(d.yt)}" target="_blank" rel="noopener"><span>▶ Play on YouTube</span></a>`:"");}
+  $("#copy").onclick=e=>copyText(d.run,e.target);
   window.scrollTo({top:0,behavior:"instant"});
 }
-function route(){openF(false);const h=location.hash.slice(1);const it=h.startsWith("p-")&&DATA.find(d=>d.id===h.slice(2));renderNav();if(it)renderProduct(it);else{renderList();renderFilters();}}
-function save(){try{localStorage.setItem("li-sort",state.sort)}catch(_){}}
-function rerender(){renderNav();renderList();renderFilters();}
-function toList(){if(location.hash.length>1)location.hash="";else rerender();}
-function openF(o){document.body.classList.toggle("filters",o);$("#drawer").setAttribute("aria-hidden",o?"false":"true");}
-document.addEventListener("change",e=>{const t=e.target;
-  if(t.dataset.f){const s=state[t.dataset.f];t.checked?s.add(t.value):s.delete(t.value);}
-  else if(t.id==="fDemo")state.demo=t.checked; else if(t.id==="fActive")state.active=t.checked;
-  else if(t.id==="sort"){state.sort=t.value;save();}
-  else return;
-  rerender();});
+async function copyText(t,btn){const old=btn.textContent;try{await navigator.clipboard.writeText(t);btn.textContent="Copied"}catch(_){btn.textContent="Copy failed"}setTimeout(()=>btn.textContent=old,1500);}
+function route(){const h=location.hash.slice(1);const d=h.startsWith("p-")&&D.find(x=>x.id===h.slice(2));renderFilters();if(d)renderProduct(d);else renderList();}
+function toList(){if(location.hash.length>1)location.hash="";else{renderFilters();renderList();}}
 document.addEventListener("click",e=>{const t=e.target.closest("button,a");if(!t)return;
-  if(t.dataset.cat!==undefined){state.cat=t.dataset.cat;state.nv=false;toList();}
-  else if(t.dataset.nv){state.nv=!state.nv;state.cat="";toList();}
-  else if(t.dataset.gocat){e.preventDefault();state.cat=t.dataset.gocat;state.nv=false;location.hash="";}
-  else if(t.dataset.more){expanded[t.dataset.more]=!expanded[t.dataset.more];renderFilters();}
-  else if(t.dataset.rm){state[t.dataset.rm].delete(t.dataset.v);rerender();}
-  else if(t.dataset.rmb){state[t.dataset.rmb]=false;rerender();}
-  else if(t.dataset.rmq){state.q="";$("#q").value="";rerender();}
-  else if(t.id==="clear"){["robots","engines","tasks","lic"].forEach(k=>state[k].clear());state.q="";$("#q").value="";state.demo=state.active=false;rerender();}
-  else if(t.id==="ft"){openF(true);}
-  else if(t.id==="closeF"||t.id==="doneF"){openF(false);}
-  else if(t.id==="home"){e.preventDefault();state.cat="";state.nv=false;toList();window.scrollTo({top:0,behavior:"smooth"});}
+  if(t.dataset.run){e.preventDefault();e.stopPropagation();const d=D.find(x=>x.id===t.dataset.run);copyText(d.run,t);return;}
+  if(t.dataset.f){state[t.dataset.f]=t.dataset.v;toList();}
+  else if(t.dataset.go){e.preventDefault();state.type=t.dataset.go;state.task="";location.hash="";}
+  else if(t.id==="showAll"){state.all=true;renderList();}
+  else if(t.id==="clear"){state={q:"",type:"",task:"",needs:"",all:true};$("#q").value="";renderFilters();renderList();}
+  else if(t.id==="home"){e.preventDefault();state={q:"",type:"",task:"",needs:"",all:false};$("#q").value="";toList();window.scrollTo({top:0,behavior:"smooth"});}
 });
-$("#scrim").onclick=()=>openF(false);
-document.addEventListener("keydown",e=>{if(e.key==="Escape")openF(false);if(e.key==="/"&&document.activeElement!==$("#q")&&!location.hash.startsWith("#p-")){e.preventDefault();$("#q").focus();}});
-/* hover to play: local demo clip if there is one, otherwise the official YouTube video, muted */
+document.addEventListener("keydown",e=>{if(e.key==="/"&&document.activeElement!==$("#q")&&!location.hash.startsWith("#p-")){e.preventDefault();$("#q").focus();}});
+/* hover to play */
 const YT_OK=/github\.io$|localhost|127\.0\.0\.1|lakshanand\.dev$/.test(location.hostname);
 let hoverT=null;
-function stopCard(c){clearTimeout(hoverT);if(!c||!c.dataset.on)return;delete c.dataset.on;const i=c.querySelector(".ph img");if(i&&c.dataset.gif)i.src=c.dataset.img;const f=c.querySelector(".ph iframe");if(f)f.remove();c.classList.remove("playing");}
+function stopCard(c){clearTimeout(hoverT);if(!c||!c.dataset.on)return;delete c.dataset.on;const v=c.querySelector(".ph video");if(v){v.pause();}const i=c.querySelector(".ph img");if(i&&c.dataset.gif)i.src=c.dataset.img;const f=c.querySelector(".ph iframe");if(f)f.remove();c.classList.remove("playing");}
 function playCard(c){
   if(c.dataset.on)return;
+  const v=c.querySelector(".ph video");
+  if(v){c.dataset.on=1;v.play().catch(()=>{});c.classList.add("playing");return;}
   if(c.dataset.gif){c.dataset.on=1;const i=c.querySelector(".ph img");if(i)i.src=c.dataset.gif;c.classList.add("playing");return;}
   if(c.dataset.yt&&YT_OK){c.dataset.on=1;clearTimeout(hoverT);hoverT=setTimeout(()=>{if(!c.dataset.on)return;const id=c.dataset.yt,f=document.createElement("iframe");
     f.src=`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&mute=1&controls=0&loop=1&playlist=${id}&modestbranding=1&playsinline=1&rel=0&iv_load_policy=3&disablekb=1`;
-    f.allow="autoplay; encrypted-media; picture-in-picture";f.tabIndex=-1;f.title="Demo video";f.setAttribute("aria-hidden","true");
+    f.allow="autoplay; encrypted-media";f.tabIndex=-1;f.title="Demo video";f.setAttribute("aria-hidden","true");
     f.onload=()=>setTimeout(()=>f.classList.add("on"),350);c.querySelector(".ph").appendChild(f);c.classList.add("playing");},220);}
 }
-document.addEventListener("mouseover",e=>{const c=e.target.closest(".card");if(c&&(c.dataset.gif||c.dataset.yt))playCard(c);});
+document.addEventListener("mouseover",e=>{const c=e.target.closest(".card");if(c&&!e.target.closest(".runbtn"))playCard(c);});
 document.addEventListener("mouseout",e=>{const c=e.target.closest(".card");if(c&&!c.contains(e.relatedTarget))stopCard(c);});
 $("#searchForm").addEventListener("submit",e=>{e.preventDefault();$("#q").blur();});
-$("#q").addEventListener("input",()=>{state.q=$("#q").value.trim();renderList();renderFilters();});
+$("#q").addEventListener("input",()=>{state.q=$("#q").value.trim();if(location.hash.length>1)location.hash="";else renderList();});
 addEventListener("scroll",()=>$("#bar").classList.toggle("scrolled",scrollY>8),{passive:true});
 window.addEventListener("hashchange",route);
-try{const s=localStorage.getItem("li-sort");if(s)state.sort=s}catch(_){}
-
 /* arrival animation: continue the zoom through the dotted globe from lakshanand.dev */
 (function(){
   let via=false;try{via=new URLSearchParams(location.search).get("from")==="globe";}catch(_){}
@@ -422,11 +363,13 @@ try{const s=localStorage.getItem("li-sort");if(s)state.sort=s}catch(_){}
   setTimeout(()=>document.body.classList.remove("warping"),220);
 })();
 
-fetch("catalog.json").then(r=>r.json()).then(d=>{DATA=d;
-  $("#totalCount").textContent=d.length;$("#demoCount").textContent=d.filter(hasDemo).length;$("#nvCount").textContent=d.filter(x=>x.nvidia).length;
+
+fetch("demos.json").then(r=>r.json()).then(j=>{D=j.demos;START=j.start;
+  $("#totalCount").textContent=D.length;$("#oursCount").textContent=D.filter(d=>d.ours).length;$("#laptopCount").textContent=D.filter(d=>d.needs==="Laptop").length;
   route();})
- .catch(()=>{$("#app").innerHTML=`<div class="empty">The inventory data didn't load. If you opened this file directly from disk, run <code>python3 -m http.server</code> in this folder and open http://localhost:8000.</div>`});
+ .catch(()=>{$("#app").innerHTML=`<div class="empty">The inventory data didn't load.</div>`});
 </script>
+
 <script>
 /* PCB board background, same generator as lakshanand.dev */
 (function(){
