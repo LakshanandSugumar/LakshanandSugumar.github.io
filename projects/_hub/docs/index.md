@@ -20,6 +20,10 @@ hide:
 
 <div class="grid cards" markdown>
 
+-   :material-robot-outline: **[Robot Test Lab](https://lakshanandsugumar.github.io/projects/robot-test-lab/)**
+
+    MuJoCo lab: product drop/vibration/thermal tests, Kitchen robot 1.0 and a door-opening humanoid. Nov 2026 – now.
+
 -   :material-engine-outline: **[Robot-Joint Actuator FOC Testbed](https://lakshanandsugumar.github.io/projects/actuator-foc-testbed/)**
 
     STM32G4 field-oriented control, model-based fault detection, CAN test stack. Nov 2026 – now.
