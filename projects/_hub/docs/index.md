@@ -22,7 +22,7 @@ hide:
 
 -   :material-robot-outline: **[Robot Test Lab](https://lakshanandsugumar.github.io/projects/robot-test-lab/)**
 
-    MuJoCo lab: product drop/vibration/thermal tests, Kitchen robot 1.0 and a door-opening humanoid. Nov 2026 – now.
+    MuJoCo lab with an in-browser [makerspace](https://lakshanandsugumar.github.io/projects/robot-test-lab/makerspace/): build a product and drop, tilt, shake, heat and discharge it. Kitchen robot 1.0 and a door-opening humanoid. Nov 2026 – now.
 
 -   :material-engine-outline: **[Robot-Joint Actuator FOC Testbed](https://lakshanandsugumar.github.io/projects/actuator-foc-testbed/)**
 

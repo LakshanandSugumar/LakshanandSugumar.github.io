@@ -40,6 +40,7 @@ theme:
     - content.code.copy
 nav:
   - "Home": index.md
+  - "Makerspace": https://lakshanandsugumar.github.io/projects/robot-test-lab/makerspace/
   - "Product tests": products.md
   - "Kitchen robot 1.0": kitchen-robot.md
   - "Humanoid": humanoid.md
@@ -84,6 +85,7 @@ extra_javascript:
 
 not_in_nav: |
   static
+  makerspace
   reports
 copyright: "Copyright &copy; 2026 Lakshanand Sugumar · Arizona State University, Polytechnic · <a href=\"https://www.lakshanand.dev\">lakshanand.dev</a>"
 extra:

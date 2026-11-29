@@ -23,6 +23,8 @@ pytest                              # 13 tests, about 15 s
 | `robotlab rl humanoid-walk --steps 50000000 --envs 16` | PPO on the GPU |
 | `python -m robotlab.export` | regenerate the URDF/MJCF files |
 
+Designed something in the [makerspace](makerspace/)? Its **Export YAML** button writes a product file in the same format. Drop it into `products/` and run `robotlab test products/my_product.yaml`.
+
 ## Adding things
 
 - **A product:** copy a file in `products/`, change the shape, mass and limits, and list the tests you want.

@@ -15,7 +15,7 @@ hide:
 <p class="meta">One physics engine (MuJoCo) for everything. Every product test is checked against a hand calculation, and every robot has a working controller before any learning starts.</p>
 <p class="tag-row"><span>MuJoCo</span><span>Python</span><span>Whole-body QP</span><span>DCM walking</span><span>Imitation learning</span><span>PPO / SAC</span><span>URDF</span></p>
 
-[Product tests](products.md){ .md-button .md-button--primary } [Kitchen robot](kitchen-robot.md){ .md-button } [Humanoid](humanoid.md){ .md-button } [:fontawesome-brands-github: Source](https://github.com/LakshanandSugumar/robot-test-lab){ .md-button }
+[Open the makerspace](makerspace/){ .md-button .md-button--primary } [Product tests](products.md){ .md-button } [Kitchen robot](kitchen-robot.md){ .md-button } [Humanoid](humanoid.md){ .md-button } [:fontawesome-brands-github: Source](https://github.com/LakshanandSugumar/robot-test-lab){ .md-button }
 </div>
 
 <div class="lp-media" markdown>
@@ -29,6 +29,9 @@ hide:
   <div class="stat"><span class="num">15 s</span><span class="label">Humanoid: closed, latched door to the other side</span></div>
   <div class="stat"><span class="num">13</span><span class="label">Tests, including URDF round-trip checks</span></div>
 </div>
+
+!!! tip "Makerspace: test things in your browser"
+    Put a product on the bench, or build your own, and run it through the [drop tower, tilt table, shaker, thermal chamber, battery cycler and Kitchen robot 1.0's gripper](makerspace/). Change the size, mass, case, heat source or battery and retest. Then export the YAML and run the full MuJoCo tests with `robotlab test`.
 
 ## What it is
 

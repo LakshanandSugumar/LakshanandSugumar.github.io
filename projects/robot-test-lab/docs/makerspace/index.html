@@ -1,0 +1,754 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Makerspace · Robot Test Lab</title>
+<meta name="description" content="Put a product on the bench and test it in your browser: drop tower, tilt table, shaker, thermal chamber, battery cycler and Kitchen robot 1.0's gripper. Build your own product and export it to the full MuJoCo lab.">
+<meta property="og:title" content="Makerspace · Robot Test Lab">
+<meta property="og:description" content="Build a product and test it in the browser: drop, tilt, vibration, thermal, battery and robot handling.">
+<meta property="og:image" content="https://lakshanandsugumar.github.io/projects/robot-test-lab/og.png">
+<link rel="icon" href="../static/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  --bg:#0d1110; --panel:#151b19; --panel2:#1b2320; --line:#2a3531; --line2:#3a4843;
+  --ink:#e6ece8; --ink2:#a9b6b0; --ink3:#6f7d77;
+  --copper:#e08a4a; --copper2:#ffb672; --yellow:#f2c94c; --green:#4cc38a; --red:#ef6461; --blue:#5aa9e6; --violet:#b28cf0;
+  --mono:'JetBrains Mono',ui-monospace,monospace; --sans:Inter,system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.45}
+body{background-image:radial-gradient(circle at 1px 1px,#1d2522 1.2px,transparent 1.3px);background-size:22px 22px;min-height:100vh}
+a{color:var(--copper2)}
+button,input,select{font:inherit;color:inherit}
+.top{display:flex;align-items:center;gap:14px;padding:14px 22px;border-bottom:1px solid var(--line);background:rgba(13,17,16,.92);position:sticky;top:0;z-index:5;backdrop-filter:blur(6px)}
+.top .logo{width:30px;height:30px}
+.top h1{font-size:17px;margin:0;font-weight:700;letter-spacing:.01em}
+.top h1 small{display:block;font-weight:500;color:var(--ink3);font-size:12px}
+.top nav{margin-left:auto;display:flex;gap:16px;font-size:13px}
+.top nav a{color:var(--ink2);text-decoration:none}.top nav a:hover{color:var(--copper2)}
+.wrap{display:grid;grid-template-columns:290px minmax(0,1fr);gap:18px;padding:18px 22px 40px;max-width:1500px;margin:0 auto}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px}
+h2{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink3);margin:0 0 10px;font-weight:600}
+.bench{padding:14px;align-self:start;position:sticky;top:72px}
+.prod{display:flex;gap:10px;align-items:center;width:100%;text-align:left;padding:9px 10px;border-radius:9px;border:1px solid transparent;background:none;cursor:pointer;margin-bottom:4px}
+.prod:hover{background:var(--panel2)}
+.prod.on{border-color:var(--copper);background:#22201b}
+.prod .ic{width:34px;height:34px;flex:none;border-radius:7px;background:var(--panel2);display:grid;place-items:center;font-size:18px}
+.prod b{display:block;font-size:13.5px;font-weight:600}
+.prod span{font-size:12px;color:var(--ink3)}
+.btn{border:1px solid var(--line2);background:var(--panel2);border-radius:8px;padding:8px 12px;cursor:pointer;font-size:13px;font-weight:600}
+.btn:hover{border-color:var(--copper)}
+.btn.pri{background:var(--copper);border-color:var(--copper);color:#1a0f06}
+.btn.pri:hover{background:var(--copper2)}
+.btn.sm{padding:5px 9px;font-size:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.spec{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.f{display:grid;grid-template-columns:1fr 112px;gap:6px;align-items:center;margin-bottom:6px;font-size:12.5px;color:var(--ink2)}
+.f input,.f select{width:100%;background:var(--bg);border:1px solid var(--line2);border-radius:6px;padding:5px 7px;font-family:var(--mono);font-size:12px}
+.f input:focus,.f select:focus{outline:none;border-color:var(--copper)}
+.f .u{color:var(--ink3)}
+details.more summary{cursor:pointer;font-size:12.5px;color:var(--ink2);margin:8px 0}
+.main,.bench{min-width:0}
+.stations{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;margin-bottom:12px;scrollbar-width:thin}
+.st{flex:none;display:flex;gap:8px;align-items:center;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:9px 13px;cursor:pointer;font-weight:600;font-size:13px;color:var(--ink2)}
+.st .dot{width:9px;height:9px;border-radius:50%;background:var(--line2)}
+.st .dot.pass{background:var(--green)}.st .dot.fail{background:var(--red)}
+.st.on{border-color:var(--copper);color:var(--ink);background:#22201b}
+.station{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px}
+.card{padding:14px}
+.card h3{margin:0 0 4px;font-size:16px}
+.card p.d{margin:0 0 12px;color:var(--ink2);font-size:13px}
+canvas{display:block;width:100%;border-radius:8px;background:#0a0e0d;border:1px solid var(--line)}
+.ctrl{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px 14px;margin:12px 0}
+.ctrl label{font-size:12px;color:var(--ink2);display:flex;flex-direction:column;gap:4px}
+.ctrl select,.ctrl input[type=number],.ctrl input[type=text]{background:var(--bg);border:1px solid var(--line2);border-radius:6px;padding:6px 8px;font-family:var(--mono);font-size:12.5px}
+.ctrl input[type=range]{accent-color:var(--copper)}
+.ctrl .val{font-family:var(--mono);color:var(--ink)}
+.verdict{margin-top:12px}
+.ctrl.comp{grid-template-columns:minmax(0,2fr) repeat(4,minmax(0,1fr)) auto;margin:6px 0;align-items:end;gap:6px}
+.ctrl.comp input{width:100%;min-width:0}
+#specBox>summary{list-style:none;cursor:pointer}
+#specBox>summary::-webkit-details-marker{display:none}
+#specBox>summary h2::after{content:" ▾";color:var(--ink3)}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:8px;margin-bottom:6px;background:var(--panel2);font-size:13px}
+.chk .b{flex:none;font-family:var(--mono);font-size:11px;font-weight:700;padding:2px 6px;border-radius:4px;margin-top:1px}
+.chk.pass .b{background:#163a29;color:var(--green)}.chk.fail .b{background:#3d1a1a;color:var(--red)}.chk.info .b{background:#1e2a38;color:var(--blue)}
+.chk .m{font-family:var(--mono);color:var(--ink2);font-size:12px;display:block;margin-top:2px}
+.note{font-size:12.5px;color:var(--ink3);margin-top:10px}
+.note code,.mono{font-family:var(--mono);font-size:12px}
+.summary{margin-top:18px;padding:14px}
+.sumgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.sumgrid div{border:1px solid var(--line);border-radius:8px;padding:9px 10px;background:var(--panel2);font-size:12.5px}
+.sumgrid b{display:block;font-size:13px;margin-bottom:2px}
+.pill{font-family:var(--mono);font-size:11px;font-weight:700}
+.pill.pass{color:var(--green)}.pill.fail{color:var(--red)}.pill.none{color:var(--ink3)}
+video{width:100%;border-radius:8px;border:1px solid var(--line);background:#000;display:block}
+.tbl{width:100%;border-collapse:collapse;font-size:12px;font-family:var(--mono)}
+.tbl td,.tbl th{padding:4px 6px;border-bottom:1px solid var(--line);text-align:right}
+.tbl th{color:var(--ink3);font-weight:600}.tbl td:first-child,.tbl th:first-child{text-align:left}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--ink2);margin-top:6px}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle}
+.hint{font-size:12px;color:var(--ink3)}
+@media (max-width:980px){.wrap{grid-template-columns:1fr;padding:12px 16px 30px}.bench{position:static}
+  #plist{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}#plist .prod{flex:none;width:210px;margin:0}
+  .ctrl.comp{grid-template-columns:1fr 1fr 1fr}.station{grid-template-columns:1fr}.top nav{display:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <img class="logo" src="../static/logo.svg" alt="">
+  <h1>Makerspace <small>Robot Test Lab · put a product on the bench and test it</small></h1>
+  <nav><a href="../">Project</a><a href="../products/">How the tests work</a><a href="../kitchen-robot/">Kitchen robot</a><a href="../humanoid/">Humanoid</a><a href="https://github.com/LakshanandSugumar/robot-test-lab">Source</a></nav>
+</header>
+
+<div class="wrap">
+  <aside class="panel bench">
+    <h2>On the bench</h2>
+    <div id="plist"></div>
+    <div class="row" style="margin-top:8px">
+      <button class="btn sm" id="newBtn">+ New product</button>
+      <button class="btn sm" id="dupBtn">Duplicate</button>
+      <button class="btn sm" id="delBtn" title="Remove from bench">Remove</button>
+    </div>
+    <details class="spec" id="specBox" open><summary><h2>Product spec</h2></summary><div id="spec"></div></details>
+  </aside>
+
+  <main class="main">
+    <div class="stations" id="stations"></div>
+    <section id="stationView"></section>
+    <section class="panel summary">
+      <div class="row" style="justify-content:space-between;margin-bottom:10px">
+        <h2 style="margin:0">Test sheet: <span id="sumName"></span></h2>
+        <div class="row"><button class="btn pri sm" id="runAll">Run every test</button><button class="btn sm" id="yamlBtn">Export YAML for the full lab</button></div>
+      </div>
+      <div class="sumgrid" id="sumgrid"></div>
+      <p class="note">These stations run in your browser with reduced models: a planar rigid-body drop, the quasi-static tilt limits, the exact linear frequency response of the mount and components, the same thermal RC network and Thevenin battery model as the lab, and Kitchen robot 1.0's grip limits. Export the YAML and run <code>robotlab test my_product.yaml</code> for the full 3D MuJoCo tests and an HTML report.</p>
+    </section>
+  </main>
+</div>
+
+<script>
+"use strict";
+const G = 9.81;
+const $ = s => document.querySelector(s);
+const el = (t, a = {}, h = "") => { const e = document.createElement(t); Object.assign(e, a); if (h) e.innerHTML = h; return e; };
+const fmt = (x, d = 1) => (x == null || !isFinite(x)) ? "–" : Number(x).toFixed(d);
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const COLORS = ["#e08a4a", "#5aa9e6", "#4cc38a", "#b28cf0", "#f2c94c", "#ef6461", "#7dd3c0"];
+
+// ---------------------------------------------------------------- products
+const SURFACES = { concrete: [5.0e6, 0.10], tile: [3.0e6, 0.10], wood: [8.0e5, 0.20], carpet: [3.0e4, 0.45] };
+const CASES = { "soft rubber": [2.0e4, 0.4], "plastic housing": [3.0e5, 0.15], "glass + aluminium": [4.0e5, 0.12], "metal enclosure": [6.0e5, 0.1], "ceramic": [1.5e6, 0.05], "foam packed": [8.0e3, 0.5] };
+
+const PRESETS = [
+ { id: "smartphone", icon: "📱", name: "Smartphone (6.1 in)", category: "electronics", shape: "box", size: [0.147, 0.071, 0.0083], mass: 0.172, com: [-0.01, 0, 0],
+   friction: 0.45, case_k: 4.0e5, case_z: 0.12, max_g: 1500, min_slide: 10, min_tip: 10,
+   drop: { heights: [0.5, 1.0, 1.5], surface: "concrete", req_h: 1.0 },
+   vib: { k: 2.0e5, zeta: 0.08, input_g: 1.0, f_min: 5, f_max: 400, band: [10, 60], comps: [{ name: "camera module", mass: 0.006, k: 9.0e4, zeta: 0.03, max_g: 15 }] },
+   thermal: { ambient: 25, duration: 1800, nodes: { soc: { C: 1.5, P: 5.0, max: 95 }, battery: { C: 45, P: 0.4, max: 45 }, frame: { C: 25 }, skin: { C: 20, max: 43 } },
+     links: [["soc", "frame", 4.0], ["battery", "frame", 3.0], ["frame", "skin", 0.8], ["skin", "ambient", 3.0]] },
+   battery: { chem: "li-ion", cap: 3.2, S: 1, P: 1, r0: 0.06, r1: 0.03, c1: 1500, cutoff: 3.3, brown: 3.0, profile: "0:1.2, 600:5.0, 700:1.2, 3600:2.5", min_h: 6 },
+   handling: { lift: 0.15, amp: 0.05 } },
+ { id: "powerbank", icon: "🔋", name: "Power bank 10 000 mAh", category: "electronics", shape: "box", size: [0.142, 0.068, 0.016], mass: 0.215, com: [0.004, 0, -0.001],
+   friction: 0.5, case_k: 3.0e5, case_z: 0.15, max_g: 1200, min_slide: 10, min_tip: 10,
+   drop: { heights: [0.5, 1.0, 1.5], surface: "concrete", req_h: 1.2 },
+   vib: { k: 1.0e5, zeta: 0.1, input_g: 1.0, f_min: 5, f_max: 400, band: null, comps: [] },
+   thermal: { ambient: 30, duration: 3600, nodes: { boost_ic: { C: 0.8, P: 1.4, max: 110 }, cells: { C: 70, P: 0.8, max: 50 }, pcb: { C: 6 }, shell: { C: 30, max: 45 } },
+     links: [["boost_ic", "pcb", 12.0], ["cells", "shell", 4.0], ["pcb", "shell", 3.0], ["shell", "ambient", 6.0]] },
+   battery: { chem: "li-ion", cap: 5.0, S: 1, P: 2, r0: 0.04, r1: 0.02, c1: 2000, cutoff: 3.2, brown: 3.1, profile: "0:20", min_h: 1.6 },
+   handling: { lift: 0.15, amp: 0.05 } },
+ { id: "board", icon: "🔌", name: "Motor driver board (robot joint)", category: "electronics", shape: "box", size: [0.12, 0.08, 0.04], mass: 0.36, com: [0, 0, 0],
+   friction: 0.4, case_k: 6.0e5, case_z: 0.1, max_g: 300, min_slide: 15, min_tip: 10,
+   drop: { heights: [0.3, 0.6, 1.0], surface: "concrete", req_h: 0.6 },
+   vib: { k: 4.0e5, zeta: 0.1, input_g: 2.0, f_min: 5, f_max: 500, band: [20, 80], comps: [{ name: "bulk capacitor (470 uF)", mass: 0.009, k: 2.0e4, zeta: 0.04, max_g: 20 }, { name: "power inductor", mass: 0.012, k: 1.5e5, zeta: 0.05, max_g: 20 }] },
+   thermal: { ambient: 40, duration: 3600, nodes: { mosfets: { C: 1.2, P: 6.0, max: 125 }, gate_drv: { C: 0.5, P: 0.4, max: 105 }, pcb: { C: 18 }, heatsink: { C: 60 }, case: { C: 90, max: 70 } },
+     links: [["mosfets", "heatsink", 1.2], ["mosfets", "pcb", 8.0], ["gate_drv", "pcb", 30.0], ["heatsink", "case", 0.8], ["pcb", "case", 4.0], ["case", "ambient", 3.5]] },
+   battery: null, handling: { lift: 0.15, amp: 0.05 } },
+ { id: "cup", icon: "☕", name: "Ceramic espresso cup", category: "kitchenware", shape: "cylinder", size: [0.034, 0.065], mass: 0.16, com: [0, 0, -0.008],
+   friction: 0.55, case_k: 1.5e6, case_z: 0.05, max_g: 900, min_slide: 15, min_tip: 20,
+   drop: { heights: [0.3, 0.6, 0.9], surface: "tile", req_h: 0.9 },
+   vib: null, thermal: null, battery: null, handling: { lift: 0.12, amp: 0.04 } },
+];
+const ICONS = { electronics: "🔧", kitchenware: "🍽️", toy: "🧸", tool: "🛠️", packaging: "📦", other: "⬛" };
+
+function blankProduct() {
+  return { id: "p" + Date.now().toString(36), icon: "📦", custom: true, name: "My product", category: "other", shape: "box", size: [0.1, 0.06, 0.03], mass: 0.2, com: [0, 0, 0],
+    friction: 0.5, case_k: 3.0e5, case_z: 0.15, max_g: 800, min_slide: 10, min_tip: 10,
+    drop: { heights: [0.5, 1.0, 1.5], surface: "concrete", req_h: 1.0 },
+    vib: { k: 1.0e5, zeta: 0.1, input_g: 1.0, f_min: 5, f_max: 400, band: null, comps: [] },
+    heat: { P: 2.0, max_hot: 85, max_skin: 45, ambient: 25 }, thermal: null,
+    battery: null, handling: { lift: 0.15, amp: 0.05 } };
+}
+const clone = o => JSON.parse(JSON.stringify(o));
+let bench, sel, station = "drop";
+const results = {};   // productId -> station -> {pass, text}
+function load() {
+  try { const s = JSON.parse(localStorage.getItem("rtl-makerspace") || "null"); if (s && s.bench && s.bench.length) { bench = s.bench; sel = s.sel || bench[0].id; return; } } catch (e) {}
+  bench = clone(PRESETS); sel = bench[0].id;
+}
+function save() { try { localStorage.setItem("rtl-makerspace", JSON.stringify({ bench, sel })); } catch (e) {} }
+const cur = () => bench.find(p => p.id === sel) || bench[0];
+function half(p) { return p.shape === "box" ? p.size.map(v => v / 2) : [p.size[0], p.size[0], p.size[1] / 2]; }
+
+// custom products get a generated thermal network from a single heat source
+function thermalCfg(p) {
+  if (p.thermal) return p.thermal;
+  if (!p.heat || !(p.heat.P > 0)) return null;
+  const he = half(p); const area = 2 * (4 * he[0] * he[1] + 4 * he[0] * he[2] + 4 * he[1] * he[2]) / 2 * 2; // full surface area
+  const hconv = 10; // W/m2K, still air
+  const Ccase = Math.max(2, p.mass * 0.6 * 1000); // J/K, ~60 % of the mass is case/structure at ~1 J/gK
+  return { ambient: p.heat.ambient, duration: 3600, generated: true,
+    nodes: { hot_part: { C: 1.0, P: p.heat.P, max: p.heat.max_hot }, board: { C: Math.max(1, p.mass * 0.2 * 1000) }, case: { C: Ccase, max: p.heat.max_skin } },
+    links: [["hot_part", "board", 5.0], ["board", "case", 2.0], ["case", "ambient", 1 / (hconv * area)]] };
+}
+
+// ---------------------------------------------------------------- plotting
+function setupCanvas(c, h) {
+  const dpr = window.devicePixelRatio || 1; const w = c.clientWidth || 600;
+  c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); c.style.height = h + "px";
+  const x = c.getContext("2d"); x.setTransform(dpr, 0, 0, dpr, 0, 0); return [x, w, h];
+}
+function niceTicks(a, b, n = 5) {
+  const span = b - a || 1; const step0 = span / n; const mag = Math.pow(10, Math.floor(Math.log10(step0)));
+  const st = [1, 2, 2.5, 5, 10].map(m => m * mag).find(s => s >= step0) || mag * 10;
+  const t = []; for (let v = Math.ceil(a / st) * st; v <= b + 1e-9 * span; v += st) t.push(+v.toFixed(10)); return t;
+}
+function plot(c, o) {
+  const [x, W, H] = setupCanvas(c, o.h || 230);
+  const L = 52, R = 12, T = 14, B = 34;
+  const all = o.series.flatMap(s => s.x.map((v, i) => [v, s.y[i]])).filter(p => isFinite(p[0]) && isFinite(p[1]));
+  let [x0, x1] = o.xr || [Math.min(...all.map(p => p[0])), Math.max(...all.map(p => p[0]))];
+  let ys = all.map(p => p[1]).concat((o.hlines || []).map(h => h.y));
+  let [y0, y1] = o.yr || [Math.min(...ys), Math.max(...ys)];
+  if (!o.yr) { const pad = (y1 - y0) * 0.08 || 1; y0 = o.logy ? y0 : y0 - pad; y1 = y1 + (o.logy ? 0 : pad); if (o.y0zero) y0 = Math.min(0, y0); }
+  if (o.logy) { y0 = Math.max(y0, 1e-3); }
+  const fx = o.logx ? v => L + (Math.log10(v) - Math.log10(x0)) / (Math.log10(x1) - Math.log10(x0)) * (W - L - R) : v => L + (v - x0) / (x1 - x0 || 1) * (W - L - R);
+  const fy = o.logy ? v => T + (1 - (Math.log10(Math.max(v, y0)) - Math.log10(y0)) / (Math.log10(y1) - Math.log10(y0))) * (H - T - B) : v => T + (1 - (v - y0) / (y1 - y0 || 1)) * (H - T - B);
+  x.fillStyle = "#0a0e0d"; x.fillRect(0, 0, W, H);
+  x.font = "11px JetBrains Mono, monospace"; x.fillStyle = "#6f7d77"; x.strokeStyle = "#1e2825"; x.lineWidth = 1;
+  if (o.band) { x.fillStyle = "rgba(239,100,97,.10)"; const a = fx(Math.max(o.band[0], x0)), b = fx(Math.min(o.band[1], x1)); x.fillRect(a, T, b - a, H - T - B); x.fillStyle = "#6f7d77"; }
+  const xt = o.logx ? [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000].filter(v => v >= x0 && v <= x1) : niceTicks(x0, x1, W < 420 ? 4 : 6);
+  const yt = o.logy ? [0.01, 0.1, 1, 10, 100, 1000, 1e4].filter(v => v >= y0 && v <= y1) : niceTicks(y0, y1, 4);
+  x.textAlign = "center"; xt.forEach(v => { const px = fx(v); x.beginPath(); x.moveTo(px, T); x.lineTo(px, H - B); x.stroke(); x.fillText(o.xfmt ? o.xfmt(v) : +v.toPrecision(4), px, H - B + 14); });
+  x.textAlign = "right"; yt.forEach(v => { const py = fy(v); x.beginPath(); x.moveTo(L, py); x.lineTo(W - R, py); x.stroke(); x.fillText(+v.toPrecision(4), L - 6, py + 4); });
+  x.textAlign = "center"; x.fillText(o.xlabel || "", L + (W - L - R) / 2, H - 4);
+  x.save(); x.translate(12, T + (H - T - B) / 2); x.rotate(-Math.PI / 2); x.fillText(o.ylabel || "", 0, 0); x.restore();
+  (o.hlines || []).forEach(h => { x.strokeStyle = h.color || "#ef6461"; x.setLineDash([5, 4]); x.beginPath(); x.moveTo(L, fy(h.y)); x.lineTo(W - R, fy(h.y)); x.stroke(); x.setLineDash([]); if (h.label) { x.fillStyle = h.color || "#ef6461"; x.textAlign = "right"; x.fillText(h.label, W - R - 3, fy(h.y) - 4); } });
+  x.save(); x.beginPath(); x.rect(L, T, W - L - R, H - T - B); x.clip();
+  o.series.forEach(s => { x.strokeStyle = s.color; x.lineWidth = s.w || 1.8; x.setLineDash(s.dash || []); x.beginPath(); let started = false;
+    const n = s.x.length, stepN = Math.max(1, Math.floor(n / 1500));
+    for (let i = 0; i < n; i += stepN) { const px = fx(s.x[i]), py = fy(s.y[i]); if (!isFinite(px) || !isFinite(py)) continue; started ? x.lineTo(px, py) : x.moveTo(px, py); started = true; }
+    x.stroke(); x.setLineDash([]); });
+  if (o.cursor != null) { x.strokeStyle = "#f2c94c"; x.beginPath(); x.moveTo(fx(o.cursor), T); x.lineTo(fx(o.cursor), H - B); x.stroke(); }
+  x.restore();
+  return { fx, fy };
+}
+function legend(items) { return '<div class="legend">' + items.map(([c, t, d]) => `<span><i style="background:${c};${d ? "background:repeating-linear-gradient(90deg," + c + " 0 4px,transparent 4px 7px)" : ""}"></i>${t}</span>`).join("") + "</div>"; }
+
+// --------------------------------------------------------------- animation
+let anim = null;
+function animate(fn) { if (anim) cancelAnimationFrame(anim.id); const st = { t0: performance.now(), id: 0 }; const loop = now => { const keep = fn(Math.max(0, (now - st.t0) / 1000)); if (keep !== false) st.id = requestAnimationFrame(loop); anim = st; }; st.id = requestAnimationFrame(loop); anim = st; }
+function stopAnim() { if (anim) cancelAnimationFrame(anim.id); anim = null; }
+
+// =============================================================== DROP TOWER
+// Planar rigid body (side view) with spring-damper contacts at the corners.
+// Total contact stiffness is the series of floor and case (as in the lab), shared by the corners.
+function dropSim(p, height, orient, surface) {
+  const he = half(p); const a = 2 * he[0], h = 2 * he[2];
+  const [ks, zs] = SURFACES[surface]; const k = 1 / (1 / ks + 1 / p.case_k); const zeta = Math.max(zs, p.case_z);
+  const m = p.mass; const I = p.shape === "box" ? m * (a * a + h * h) / 12 : m * (3 * he[0] * he[0] + h * h) / 12;
+  const omega = Math.sqrt(k / m); const c = 2 * zeta * Math.sqrt(k * m);
+  const corners = [[-a / 2, -h / 2], [a / 2, -h / 2], [a / 2, h / 2], [-a / 2, h / 2]];
+  let th = 0;
+  if (orient === "edge") th = Math.PI / 4;
+  if (orient === "corner") th = -Math.PI / 2 - Math.atan2(h / 2, a / 2); // diagonal vertical
+  const rot = (v, t) => [v[0] * Math.cos(t) - v[1] * Math.sin(t), v[0] * Math.sin(t) + v[1] * Math.cos(t)];
+  const low = Math.min(...corners.map(q => rot(q, th)[1]));
+  let X = 0, Y = -low + 0.0005, vx = 0, v0 = Math.sqrt(2 * G * height), vy = -v0, w = 0;
+  const dt = Math.min(2e-5, 0.02 / omega); const tEnd = Math.max(0.06, 25 / omega);
+  const n = Math.ceil(tEnd / dt); const kc = k / 2, cc = c / 2;  // face drop: two bottom corners share k
+  const out = { t: [], g: [], st: [] }; let peak = 0; const every = Math.max(1, Math.floor(n / 1200));
+  for (let i = 0; i < n; i++) {
+    let Fx = 0, Fy = 0, M = 0;
+    for (const q of corners) { const r = rot(q, th); const py = Y + r[1];
+      if (py < 0) { const pvx = vx - w * r[1], pvy = vy + w * r[0]; let Fn = kc * (-py) - cc * pvy; if (Fn < 0) Fn = 0;
+        const Ft = -p.friction * Fn * Math.tanh(pvx / 0.005); Fx += Ft; Fy += Fn; M += r[0] * Fn - r[1] * Ft; } }
+    const ag = Math.hypot(Fx, Fy) / m / G; if (ag > peak) peak = ag;
+    vx += Fx / m * dt; vy += (Fy / m - G) * dt; w += M / I * dt; X += vx * dt; Y += vy * dt; th += w * dt;
+    if (i % every === 0) { out.t.push(i * dt * 1000); out.g.push(ag); out.st.push([X, Y, th]); }
+  }
+  let pulse = 0; for (let i = 0; i < out.g.length; i++) if (out.g[i] > 1) pulse += every * dt * 1000;
+  return { peak, pulse, v0, hand: v0 * omega / G, trace: out, k, zeta, a, h, height, orient, surface };
+}
+function dropTest(p, opts) {
+  const d = p.drop; const surf = opts?.surface || d.surface; const H = opts?.height ?? d.req_h;
+  const runs = ["face", "edge", "corner"].map(o => dropSim(p, H, o, surf));
+  const worst = runs.reduce((a, b) => b.peak > a.peak ? b : a);
+  const safe = Math.min(3, H * Math.pow(p.max_g / worst.peak, 2));
+  return { runs, worst, safe, surf, H, pass: worst.peak <= p.max_g };
+}
+function viewDrop(p) {
+  const d = p.drop;
+  const v = stationShell("Drop tower", "Free fall onto a hard floor in three orientations. The shock pulse comes from the floor and the case acting as two springs in series. The peak acceleration at the centre of mass is compared with the product's fragility limit.",
+  `<label>Surface<select id="dSurf">${Object.keys(SURFACES).map(s => `<option ${s === d.surface ? "selected" : ""}>${s}</option>`).join("")}</select></label>
+   <label>Drop height <span class="val" id="dHv">${d.req_h.toFixed(2)} m</span><input type="range" id="dH" min="0.1" max="3" step="0.05" value="${d.req_h}"></label>
+   <label>Case material<select id="dCase"><option value="">(from product: ${(p.case_k / 1e3).toFixed(0)} kN/m)</option>${Object.keys(CASES).map(s => `<option>${s}</option>`).join("")}</select></label>`);
+  v.querySelector("#dH").oninput = e => { v.querySelector("#dHv").textContent = (+e.target.value).toFixed(2) + " m"; };
+  v.querySelector("#dCase").onchange = e => { if (e.target.value) { [p.case_k, p.case_z] = CASES[e.target.value]; save(); renderSpec(); } };
+  v.querySelector(".run").onclick = () => {
+    d.surface = v.querySelector("#dSurf").value; d.req_h = +v.querySelector("#dH").value; save();
+    const r = dropTest(p); setResult(p, "drop", r.pass, `${fmt(r.worst.peak, 0)} g`);
+    const W = r.worst;
+    plot(v.querySelector(".plot"), { series: r.runs.map((q, i) => ({ x: q.trace.t, y: q.trace.g, color: COLORS[i] })), xlabel: "time after impact [ms]", ylabel: "|a| [g]", hlines: [{ y: p.max_g, label: "limit " + p.max_g + " g" }], y0zero: true, xr: [0, Math.min(W.trace.t.at(-1), 3 * Math.max(...r.runs.map(q => q.pulse)) + 2)] });
+    v.querySelector(".leg").innerHTML = legend(r.runs.map((q, i) => [COLORS[i], `${q.orient}: ${fmt(q.peak, 0)} g`]));
+    verdict(v, [
+      chk(r.pass, `Peak shock, ${r.H} m onto ${r.surf} (${W.orient})`, `${fmt(W.peak, 0)} g vs limit ${p.max_g} g`),
+      chk(null, `Safe drop height on ${r.surf}`, r.safe >= 3 ? "at least 3 m" : `about ${fmt(r.safe, 2)} m (peak g grows with √height)`),
+      chk(null, "Hand check, flat drop", `v·√(k/m) = ${fmt(r.runs[0].hand, 0)} g undamped, simulated ${fmt(r.runs[0].peak, 0)} g with ζ = ${r.runs[0].zeta}`)]);
+    dropAnim(v.querySelector(".scene"), p, r);
+  };
+  dropAnim(v.querySelector(".scene"), p, null);
+}
+function dropAnim(c, p, r) {
+  const he = half(p); const H0 = r ? r.H : p.drop.req_h; const run = r ? r.worst : null;
+  const a = 2 * he[0], h = 2 * he[2]; const ps = Math.min(140 / a, 70 / h, 1600); // product drawn bigger than the tower scale so it stays visible
+  const corners = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
+  const lowOf = (th, sx, sy) => Math.min(...corners.map(q => q[0] * sx * Math.sin(th) + q[1] * sy * Math.cos(th)));
+  const th0 = run ? run.trace.st[0][2] : 0; const Tfall = Math.sqrt(2 * H0 / G);
+  stopAnim();
+  animate(t => {
+    const [x, W, Hh] = setupCanvas(c, 300);
+    x.fillStyle = "#0a0e0d"; x.fillRect(0, 0, W, Hh);
+    const floorY = Hh - 34, top = 26; const scale = (floorY - top - 60) / Math.max(H0, 0.3);
+    const tx = W * 0.5 - 90;
+    x.strokeStyle = "#2a3531"; x.lineWidth = 3; x.beginPath(); x.moveTo(tx, floorY); x.lineTo(tx, top); x.lineTo(W * 0.5 + 10, top); x.stroke();
+    x.fillStyle = "#3a4843"; x.fillRect(W * 0.5 - 12, top - 4, 24, 8);
+    x.fillStyle = "#6f7d77"; x.font = "11px JetBrains Mono"; x.textAlign = "right";
+    const stp = H0 > 1.5 ? 0.5 : H0 > 0.6 ? 0.25 : 0.1;
+    for (let hh = 0; hh <= H0 + 1e-6; hh += stp) { const yy = floorY - hh * scale; x.fillRect(tx - 6, yy, 8, 1); x.fillText(hh.toFixed(2) + " m", tx - 10, yy + 4); }
+    const surf = r ? r.surf : p.drop.surface;
+    x.fillStyle = { concrete: "#55605b", tile: "#7c8a92", wood: "#8a6440", carpet: "#6b3f52" }[surf]; x.fillRect(0, floorY, W, Hh - floorY);
+    x.fillStyle = "#e6ece8"; x.textAlign = "left"; x.fillText(surf, 10, Hh - 12);
+    // height of the product's lowest point above the floor [m], and its angle
+    let hb = H0, th = th0, flash = 0, phase = "ready", done = false;
+    if (run) {
+      const tf = (t - 0.5) / 1.5; // fall at 1/1.5 speed
+      if (tf < 0) phase = "ready";
+      else if (tf < Tfall) { hb = H0 - 0.5 * G * tf * tf; phase = "falling"; }
+      else { const ms = (t - 0.5 - Tfall * 1.5) * 1000 / 60; const tr = run.trace; let i = tr.t.findIndex(v => v >= ms); if (i < 0) { i = tr.t.length - 1; done = ms > tr.t.at(-1) + 600; }
+        const s = tr.st[i]; th = s[2]; hb = Math.max(0, s[1] + lowOf(th, he[0], he[2])); flash = tr.g[i] / Math.max(1, run.peak); phase = "impact"; }
+    }
+    const cx = W * 0.5, bottom = floorY - hb * scale; const cy = bottom + lowOf(th, a / 2 * ps, h / 2 * ps);
+    x.save(); x.translate(cx, cy); x.rotate(-th);
+    x.fillStyle = p.shape === "cylinder" ? "#e9e3d6" : "#e08a4a"; x.fillRect(-a / 2 * ps, -h / 2 * ps, a * ps, h * ps); x.strokeStyle = "#1a0f06"; x.lineWidth = 1; x.strokeRect(-a / 2 * ps, -h / 2 * ps, a * ps, h * ps);
+    x.restore();
+    if (flash > 0.03) { x.fillStyle = `rgba(242,201,76,${0.55 * flash})`; x.beginPath(); x.ellipse(cx, floorY, 50 + 60 * flash, 18 + 20 * flash, 0, Math.PI, 2 * Math.PI); x.fill(); }
+    x.fillStyle = "#a9b6b0"; x.textAlign = "right"; x.font = "12px Inter";
+    x.fillText({ ready: run ? "release" : "press Run test", falling: "falling", impact: "impact, 60× slow motion" }[phase], W - 12, 20);
+    if (run) { x.fillStyle = "#f2c94c"; x.font = "600 13px JetBrains Mono"; x.fillText(`worst: ${run.orient} drop, ${fmt(run.peak, 0)} g`, W - 12, 40); }
+    if (run && phase === "impact") { x.fillStyle = "#e6ece8"; x.fillText(`${fmt(run.trace.g[Math.max(0, run.trace.t.findIndex(v => v >= (t - 0.5 - Tfall * 1.5) * 1000 / 60))] || 0, 0)} g`, W - 12, 60); }
+    x.textAlign = "left"; x.fillStyle = "#6f7d77"; x.font = "11px Inter"; x.fillText("product not to scale", 10, 18);
+    return run ? !done : false;
+  });
+}
+
+// =============================================================== TILT TABLE
+function tiltTest(p) {
+  const he = half(p); const c = p.com; const h = he[2] + c[2]; const mu = p.friction;
+  const slide = Math.atan(mu) * 180 / Math.PI;
+  const rows = [];
+  for (const [ax, i] of [["length", 0], ["width", 1]]) for (const s of [1, -1]) {
+    const d = he[i] - s * c[i]; const tip = Math.atan2(d, h) * 180 / Math.PI;
+    rows.push({ axis: ax + (s > 0 ? " +" : " −"), slide, tip, event: tip < slide ? "tip" : "slide", angle: Math.min(tip, slide) });
+  }
+  const tips = rows.filter(r => r.event === "tip"), worst = rows.reduce((a, b) => b.angle < a.angle ? b : a);
+  const checks = [chk(slide >= p.min_slide, "First slide angle", `${fmt(slide)}° (atan μ) vs at least ${p.min_slide}°`)];
+  if (tips.length) checks.push(chk(Math.min(...tips.map(r => r.angle)) >= p.min_tip, "First tip-over angle", `${fmt(Math.min(...tips.map(r => r.angle)))}° vs at least ${p.min_tip}°`));
+  else checks.push(chk(null, "Tip-over", `never tips before sliding (tip angles ${fmt(Math.min(...rows.map(r => r.tip)))}°+)`));
+  return { rows, worst, checks, pass: checks.every(c => c.pass !== false) };
+}
+function viewTilt(p) {
+  const v = stationShell("Tilt table", "The platform tilts slowly until the product slides (friction limit, tan θ = μ) or tips (the centre of mass passes the downhill edge). Tilted along the length and the width, both ways.",
+  `<label>Friction μ (product on table) <span class="val" id="tMv">${p.friction}</span><input type="range" id="tM" min="0.1" max="1.2" step="0.01" value="${p.friction}"></label>
+   <label>CoM height offset <span class="val" id="tCv">${(p.com[2] * 1000).toFixed(0)} mm</span><input type="range" id="tC" min="${(-half(p)[2] * 1000).toFixed(0)}" max="${(half(p)[2] * 3000).toFixed(0)}" step="1" value="${(p.com[2] * 1000).toFixed(0)}"></label>
+   <label>Show direction<select id="tDir"></select></label>`);
+  const go = () => {
+    p.friction = +v.querySelector("#tM").value; p.com[2] = +v.querySelector("#tC").value / 1000; save(); renderSpec(false);
+    const r = tiltTest(p); setResult(p, "tilt", r.pass, `${r.worst.event} ${fmt(r.worst.angle, 0)}°`);
+    const sd = v.querySelector("#tDir"); const prev = sd.value; sd.innerHTML = r.rows.map((q, i) => `<option value="${i}">${q.axis}: ${q.event} at ${fmt(q.angle)}°</option>`).join(""); sd.value = prev && +prev < r.rows.length ? prev : r.rows.indexOf(r.worst);
+    v.querySelector(".plot").style.display = "none";
+    v.querySelector(".leg").innerHTML = `<table class="tbl"><tr><th>tilt along</th><th>slides at</th><th>tips at</th><th>first</th></tr>${r.rows.map(q => `<tr><td>${q.axis}</td><td>${fmt(q.slide)}°</td><td>${fmt(q.tip)}°</td><td style="color:${q.event === "tip" ? "#e08a4a" : "#5aa9e6"}">${q.event} ${fmt(q.angle)}°</td></tr>`).join("")}</table>`;
+    verdict(v, r.checks);
+    tiltAnim(v.querySelector(".scene"), p, r.rows[+sd.value]);
+  };
+  v.querySelector("#tM").oninput = e => v.querySelector("#tMv").textContent = e.target.value;
+  v.querySelector("#tC").oninput = e => v.querySelector("#tCv").textContent = e.target.value + " mm";
+  v.querySelector("#tDir").onchange = () => { const r = tiltTest(p); tiltAnim(v.querySelector(".scene"), p, r.rows[+v.querySelector("#tDir").value]); };
+  v.querySelector(".run").onclick = go; go();
+}
+function tiltAnim(c, p, row) {
+  const he = half(p); const i = row.axis.startsWith("length") ? 0 : 1; const s = row.axis.endsWith("+") ? 1 : -1;
+  stopAnim();
+  animate(t => {
+    const [x, W, H] = setupCanvas(c, 300); x.fillStyle = "#0a0e0d"; x.fillRect(0, 0, W, H);
+    const rate = 12; const thE = row.angle; let th = Math.min(thE, rate * Math.max(0, t - 0.4)); const after = Math.max(0, t - 0.4 - thE / rate);
+    const pivot = [W / 2, H - 50]; const Lp = Math.min(W * 0.36, 230);
+    const scale = Math.min(90 / Math.max(he[i], he[2] * 1.2), 1400);
+    const thr = th * Math.PI / 180 * s;
+    x.save(); x.translate(...pivot); x.rotate(-thr);
+    x.fillStyle = "#3a4843"; x.fillRect(-Lp, 0, 2 * Lp, 10); x.fillStyle = "#2a3531"; x.fillRect(-Lp, 10, 2 * Lp, 4);
+    // product on platform (downhill is -s*x in screen when rotating)
+    const w = 2 * he[i] * scale, hh = 2 * he[2] * scale; let slideX = 0, tipA = 0;
+    if (after > 0 && row.event === "slide") slideX = -s * 0.5 * 9.81 * 0.15 * after * after * scale * 0.6;
+    if (after > 0 && row.event === "tip") tipA = Math.min(Math.PI / 2, 1.6 * after * after) * s;
+    x.translate(slideX, 0);
+    if (row.event === "tip") { const ex = -s * w / 2; x.translate(ex, 0); x.rotate(tipA); x.translate(-ex, 0); }
+    x.fillStyle = p.shape === "cylinder" ? "#e9e3d6" : "#e08a4a"; x.fillRect(-w / 2, -hh, w, hh); x.strokeStyle = "#1a0f06"; x.strokeRect(-w / 2, -hh, w, hh);
+    // CoM
+    const cxp = p.com[i] * scale, cyp = -(he[2] + p.com[2]) * scale;
+    x.fillStyle = "#0a0e0d"; x.beginPath(); x.arc(cxp, cyp, 5, 0, 7); x.fill(); x.fillStyle = "#f2c94c"; x.beginPath(); x.arc(cxp, cyp, 5, 0, Math.PI / 2); x.lineTo(cxp, cyp); x.fill(); x.beginPath(); x.arc(cxp, cyp, 5, Math.PI, 1.5 * Math.PI); x.lineTo(cxp, cyp); x.fill();
+    x.restore();
+    // gravity line from CoM
+    x.fillStyle = "#2a3531"; x.beginPath(); x.moveTo(pivot[0] - 14, H - 20); x.lineTo(pivot[0] + 14, H - 20); x.lineTo(pivot[0], pivot[1] + 14); x.fill();
+    x.fillStyle = "#e6ece8"; x.font = "600 22px JetBrains Mono"; x.textAlign = "left"; x.fillText(th.toFixed(1) + "°", 14, 34);
+    x.font = "12px Inter"; x.fillStyle = "#a9b6b0"; x.fillText(`tilt along ${row.axis}`, 14, 54);
+    if (after > 0) { x.fillStyle = row.event === "tip" ? "#e08a4a" : "#5aa9e6"; x.font = "600 13px Inter"; x.fillText(row.event === "tip" ? "tips over" : "slides", 14, 74); }
+    return after < 2.5;
+  });
+}
+
+// ================================================================== SHAKER
+// Exact steady-state response: table -> mount (k, c) -> product body -> components (k_i, c_i).
+function shakerResponse(p, f) {
+  const V = p.vib; const comps = V.comps; const mTot = p.mass; const mB = Math.max(1e-4, mTot - comps.reduce((a, c) => a + c.mass, 0));
+  const cm = 2 * V.zeta * Math.sqrt(V.k * mTot); const w = 2 * Math.PI * f;
+  // complex helpers
+  const C = (re, im = 0) => ({ re, im }), add = (a, b) => C(a.re + b.re, a.im + b.im), mul = (a, b) => C(a.re * b.re - a.im * b.im, a.re * b.im + a.im * b.re),
+    div = (a, b) => { const d = b.re * b.re + b.im * b.im; return C((a.re * b.re + a.im * b.im) / d, (a.im * b.re - a.re * b.im) / d); }, abs = a => Math.hypot(a.re, a.im);
+  const Zm = C(V.k, w * cm);
+  // component i: X_i = X * Z_i / (Z_i - w^2 m_i);  force on body: Z_i (X_i - X) = X * Z_i * (w^2 m_i)/(Z_i - w^2 m_i)
+  let Dyn = add(Zm, C(-w * w * mB)); const ratios = [];
+  for (const c of comps) { const Zi = C(c.k, w * 2 * c.zeta * Math.sqrt(c.k * c.mass)); const den = add(Zi, C(-w * w * c.mass)); const ri = div(Zi, den); ratios.push(ri);
+    Dyn = add(Dyn, mul(Zi, div(C(-w * w * c.mass), den))); }
+  const X = div(Zm, Dyn); // per unit table displacement; accel ratio = displacement ratio
+  return [abs(X), ...ratios.map(r => abs(mul(X, r)))];
+}
+function vibTest(p) {
+  const V = p.vib; const n = 220; const f = [], T = [];
+  for (let i = 0; i < n; i++) { const fi = V.f_min * Math.pow(V.f_max / V.f_min, i / (n - 1)); f.push(fi); T.push(shakerResponse(p, fi)); }
+  const names = ["product", ...V.comps.map(c => c.name)];
+  const res = names.map((nm, j) => { let bi = 0; T.forEach((t, i) => { if (t[j] > T[bi][j]) bi = i; }); return { name: nm, fr: f[bi], Q: T[bi][j], peak_g: T[bi][j] * V.input_g }; });
+  const checks = [];
+  if (V.band) { const fr = res[0].fr; const inside = fr >= V.band[0] && fr <= V.band[1]; checks.push(chk(!inside, `Product resonance clear of ${V.band[0]}–${V.band[1]} Hz`, `resonance at ${fmt(fr, 0)} Hz`)); }
+  V.comps.forEach((c, j) => { if (c.max_g) checks.push(chk(res[j + 1].peak_g <= c.max_g, `${c.name} peak at ${V.input_g} g input`, `${fmt(res[j + 1].peak_g)} g vs limit ${c.max_g} g, resonance ${fmt(res[j + 1].fr, 0)} Hz`)); });
+  const fn = Math.sqrt(V.k / p.mass) / (2 * Math.PI);
+  checks.push(chk(null, "Hand check (1-DOF)", `f_n = √(k/m)/2π = ${fmt(fn, 0)} Hz, Q ≈ 1/(2ζ) = ${fmt(1 / (2 * V.zeta))}; model gives ${fmt(res[0].fr, 0)} Hz, ${fmt(res[0].Q)}`));
+  return { f, T, names, res, checks, pass: checks.every(c => c.pass !== false) };
+}
+const MOUNTS = { "custom": null, "rubber feet": [8.0e3, 0.12], "car phone holder": [2.0e5, 0.08], "rubber grommets, bolted": [4.0e5, 0.1], "foam packaging": [1.5e3, 0.3], "hard bolted": [5.0e6, 0.03] };
+function viewVib(p) {
+  if (!p.vib) p.vib = { k: 1.0e5, zeta: 0.1, input_g: 1.0, f_min: 5, f_max: 400, band: null, comps: [] };
+  const V = p.vib;
+  const v = stationShell("Shaker table", "A sine sweep at constant input acceleration. The product sits on its mount, and parts inside it (a camera, a heavy capacitor) ride on their own springs. The curves show how much each one amplifies the shaking, and the resonances.",
+  `<label>Mount<select id="vM">${Object.keys(MOUNTS).map(s => `<option>${s}</option>`).join("")}</select></label>
+   <label>Mount stiffness [N/m]<input type="number" id="vK" value="${V.k}" step="any"></label>
+   <label>Mount damping ratio<input type="number" id="vZ" value="${V.zeta}" step="0.01"></label>
+   <label>Input level [g]<input type="number" id="vG" value="${V.input_g}" step="0.1"></label>
+   <label>Avoid band [Hz]<input type="text" id="vB" value="${V.band ? V.band.join("-") : ""}" placeholder="e.g. 20-80"></label>
+   <label>Watch at <span class="val" id="vFv"></span><input type="range" id="vF" min="0" max="1" step="0.001" value="0.5"></label>`,
+  `<div style="margin-top:10px"><b style="font-size:13px">Parts inside</b> <span class="hint">mass, natural frequency on its own mounting, damping, limit</span><div id="vComps"></div><button class="btn sm" id="vAdd" style="margin-top:6px">+ Add part</button></div>`);
+  const comps = () => { v.querySelector("#vComps").innerHTML = V.comps.map((c, i) => `<div class="ctrl comp">
+      <label>name<input type="text" data-i="${i}" data-k="name" value="${c.name}"></label><label>mass [g]<input type="number" data-i="${i}" data-k="mass" value="${+(c.mass * 1000).toFixed(2)}"></label>
+      <label>f_n [Hz]<input type="number" data-i="${i}" data-k="fn" value="${+(Math.sqrt(c.k / c.mass) / 2 / Math.PI).toFixed(0)}"></label><label>ζ<input type="number" step="0.01" data-i="${i}" data-k="zeta" value="${c.zeta}"></label>
+      <label>max [g]<input type="number" data-i="${i}" data-k="max_g" value="${c.max_g || ""}"></label><button class="btn sm" data-del="${i}">✕</button></div>`).join("") || '<p class="hint">None. The product is treated as one rigid mass.</p>';
+    v.querySelectorAll("#vComps input").forEach(inp => inp.onchange = () => { const c = V.comps[+inp.dataset.i]; const k = inp.dataset.k; const val = inp.type === "number" ? +inp.value : inp.value;
+      if (k === "mass") { const fn = Math.sqrt(c.k / c.mass) / 2 / Math.PI; c.mass = val / 1000; c.k = c.mass * Math.pow(2 * Math.PI * fn, 2); } else if (k === "fn") c.k = c.mass * Math.pow(2 * Math.PI * val, 2); else c[k] = val || (k === "max_g" ? null : val); save(); go(); });
+    v.querySelectorAll("#vComps [data-del]").forEach(b => b.onclick = () => { V.comps.splice(+b.dataset.del, 1); save(); comps(); go(); }); };
+  v.querySelector("#vAdd").onclick = () => { V.comps.push({ name: "part " + (V.comps.length + 1), mass: 0.005, k: 0.005 * Math.pow(2 * Math.PI * 150, 2), zeta: 0.04, max_g: 20 }); save(); comps(); go(); };
+  v.querySelector("#vM").onchange = e => { const m = MOUNTS[e.target.value]; if (m) { v.querySelector("#vK").value = m[0]; v.querySelector("#vZ").value = m[1]; go(); } };
+  let last = null;
+  const go = () => {
+    V.k = +v.querySelector("#vK").value || 1e5; V.zeta = +v.querySelector("#vZ").value || 0.05; V.input_g = +v.querySelector("#vG").value || 1;
+    const b = v.querySelector("#vB").value.split(/[-–, ]+/).map(Number).filter(isFinite); V.band = b.length === 2 && b[1] > b[0] ? b : null; save();
+    last = vibTest(p); const r = last; setResult(p, "vibration", r.pass, `${fmt(r.res[0].fr, 0)} Hz`);
+    draw(); verdict(v, r.checks);
+  };
+  const draw = () => { const r = last; const fw = V.f_min * Math.pow(V.f_max / V.f_min, +v.querySelector("#vF").value); v.querySelector("#vFv").textContent = fmt(fw, 0) + " Hz";
+    plot(v.querySelector(".plot"), { series: r.names.map((nm, j) => ({ x: r.f, y: r.T.map(t => t[j]), color: COLORS[j] })), logx: true, logy: true, xlabel: "frequency [Hz]", ylabel: "output / input", band: V.band, cursor: fw, hlines: [{ y: 1, color: "#6f7d77" }] });
+    v.querySelector(".leg").innerHTML = legend(r.res.map((q, j) => [COLORS[j], `${q.name}: ${fmt(q.fr, 0)} Hz, ×${fmt(q.Q)}`]));
+    shakerAnim(v.querySelector(".scene"), p, fw, shakerResponse(p, fw), r.names); };
+  v.querySelector("#vF").oninput = () => last && draw();
+  v.querySelector(".run").onclick = go; comps(); go();
+}
+function shakerAnim(c, p, f, T, names) {
+  stopAnim(); const vis = 1.2; // shown at 1.2 Hz so the eye can follow, with the real amplitude ratios
+  animate(t => {
+    const [x, W, H] = setupCanvas(c, 300); x.fillStyle = "#0a0e0d"; x.fillRect(0, 0, W, H);
+    const ph = 2 * Math.PI * vis * t; const A = 7; const base = H - 60 + A * Math.sin(ph);
+    const Tp = Math.min(T[0], 6); const yP = base - 90 - A * (Tp - 1) * Math.sin(ph);
+    x.fillStyle = "#2a3531"; x.fillRect(W / 2 - 140, H - 30, 280, 26); // shaker body
+    x.fillStyle = "#55605b"; x.fillRect(W / 2 - 120, base, 240, 14); // table
+    // mount spring
+    x.strokeStyle = "#a9b6b0"; x.lineWidth = 2; [-60, 60].forEach(dx => { x.beginPath(); const y0 = base, y1 = yP + 30; for (let k = 0; k <= 10; k++) { const yy = y0 + (y1 - y0) * k / 10; x.lineTo(W / 2 + dx + (k % 2 ? 8 : -8) * (k > 0 && k < 10), yy); } x.stroke(); });
+    x.fillStyle = "#e08a4a"; x.fillRect(W / 2 - 100, yP - 30, 200, 60); x.strokeStyle = "#1a0f06"; x.strokeRect(W / 2 - 100, yP - 30, 200, 60);
+    // components inside
+    for (let j = 1; j < T.length; j++) { const cx = W / 2 - 70 + (j - 1) * 50; const amp = Math.min(T[j], 12); const yc = yP - 10 - A * (amp - Tp) * 0.5 * Math.sin(ph);
+      x.strokeStyle = "#1a0f06"; x.beginPath(); x.moveTo(cx, yP + 22); x.lineTo(cx, yc); x.stroke(); x.fillStyle = COLORS[j]; x.beginPath(); x.arc(cx, yc, 7, 0, 7); x.fill(); }
+    x.fillStyle = "#e6ece8"; x.font = "600 20px JetBrains Mono"; x.textAlign = "left"; x.fillText(f.toFixed(0) + " Hz", 14, 32);
+    x.font = "12px Inter"; x.fillStyle = "#a9b6b0"; x.fillText("slowed down, amplitudes to scale", 14, 52);
+    T.forEach((v, j) => { x.fillStyle = COLORS[j]; x.fillText(`${names[j]}: ×${v.toFixed(2)}`, 14, 76 + 17 * j); });
+  });
+}
+
+// ========================================================= THERMAL CHAMBER
+function solve(A, b) { const n = b.length; const M = A.map((r, i) => [...r, b[i]]);
+  for (let i = 0; i < n; i++) { let p = i; for (let r = i + 1; r < n; r++) if (Math.abs(M[r][i]) > Math.abs(M[p][i])) p = r; [M[i], M[p]] = [M[p], M[i]];
+    for (let r = 0; r < n; r++) if (r !== i) { const f = M[r][i] / M[i][i]; for (let k = i; k <= n; k++) M[r][k] -= f * M[i][k]; } }
+  return M.map((r, i) => r[n] / r[i]); }
+function thermalSim(cfg, Ta, scale = 1) {
+  const names = Object.keys(cfg.nodes); const n = names.length; const idx = Object.fromEntries(names.map((k, i) => [k, i]));
+  const C = names.map(k => cfg.nodes[k].C), P = names.map(k => (cfg.nodes[k].P || 0) * scale);
+  const Gm = names.map(() => Array(n).fill(0)); const ga = Array(n).fill(0);
+  for (const [a, b, r] of cfg.links) { const g = 1 / r; if (b === "ambient") ga[idx[a]] += g; else if (a === "ambient") ga[idx[b]] += g; else { const i = idx[a], j = idx[b]; Gm[i][i] += g; Gm[j][j] += g; Gm[i][j] -= g; Gm[j][i] -= g; } }
+  for (let i = 0; i < n; i++) Gm[i][i] += ga[i];
+  const dt = Math.max(1, cfg.duration / 1800); const steps = Math.round(cfg.duration / dt);
+  const A = Gm.map((r, i) => r.map((v, j) => v + (i === j ? C[i] / dt : 0)));
+  let T = Array(n).fill(Ta); const out = [T.slice()];
+  for (let s = 0; s < steps; s++) { T = solve(A, T.map((v, i) => C[i] / dt * v + P[i] + ga[i] * Ta)); out.push(T); }
+  const Tss = solve(Gm, P.map((v, i) => v + ga[i] * Ta));
+  return { names, t: out.map((_, i) => i * dt), T: out, Tss };
+}
+function viewThermal(p) {
+  const cfg = thermalCfg(p);
+  if (!cfg) { const v = stationShell("Thermal chamber", "Heat sources inside the product warm it up through a network of thermal resistances and heat capacities.", "", "", true);
+    v.querySelector(".scene").replaceWith(el("div", { className: "note" }, "This product has no heat sources. Give it one under <b>Heat source</b> in the product spec on the left (for example 2 W for a small motor driver) to use the chamber."));
+    v.querySelector(".plot").remove(); return; }
+  const v = stationShell("Thermal chamber", "Each part has a heat capacity and is linked to its neighbours by thermal resistances, down to the chamber air. The chamber solves C·dT/dt = P − Σ(T−T_j)/R, as in the lab.",
+  `<label>Chamber temperature <span class="val" id="hAv">${cfg.ambient} °C</span><input type="range" id="hA" min="-20" max="70" step="1" value="${cfg.ambient}"></label>
+   <label>Power <span class="val" id="hPv">100 %</span><input type="range" id="hP" min="0" max="200" step="5" value="100"></label>
+   <label>Duration<select id="hD">${[600, 1800, 3600, 7200].map(s => `<option value="${s}" ${s === cfg.duration ? "selected" : ""}>${s / 60} min</option>`).join("")}</select></label>`);
+  v.querySelector("#hA").oninput = e => v.querySelector("#hAv").textContent = e.target.value + " °C";
+  v.querySelector("#hP").oninput = e => v.querySelector("#hPv").textContent = e.target.value + " %";
+  const go = () => {
+    const Ta = +v.querySelector("#hA").value, sc = +v.querySelector("#hP").value / 100; cfg.ambient = Ta; cfg.duration = +v.querySelector("#hD").value; if (p.heat && cfg.generated) p.heat.ambient = Ta; save();
+    const r = thermalSim(cfg, Ta, sc); const last = r.T.at(-1);
+    const checks = r.names.map((nm, i) => cfg.nodes[nm].max != null ? chk(last[i] <= cfg.nodes[nm].max, `${nm} after ${cfg.duration / 60} min`, `${fmt(last[i])} °C vs limit ${cfg.nodes[nm].max} °C (steady state ${fmt(r.Tss[i])} °C)`) : null).filter(Boolean);
+    const margins = r.names.map((nm, i) => cfg.nodes[nm].max != null ? cfg.nodes[nm].max - (last[i] - Ta) : Infinity); const hot = Math.min(...margins);
+    checks.push(chk(null, "Hottest room it can run in", isFinite(hot) ? `${fmt(hot)} °C ambient (rises scale linearly with power)` : "no limits set"));
+    if (cfg.generated) checks.push(chk(null, "Network", "generated from the heat source and the product's size: hot part → board → case → air (10 W/m²K)"));
+    const pass = checks.every(c => c.pass !== false); setResult(p, "thermal", pass, `${fmt(Math.max(...last), 0)} °C max`);
+    plot(v.querySelector(".plot"), { series: r.names.map((nm, i) => ({ x: r.t.map(t => t / 60), y: r.T.map(T => T[i]), color: COLORS[i] })), xlabel: "time [min]", ylabel: "temperature [°C]",
+      hlines: r.names.map((nm, i) => cfg.nodes[nm].max != null ? { y: cfg.nodes[nm].max, color: COLORS[i] } : null).filter(Boolean) });
+    v.querySelector(".leg").innerHTML = legend(r.names.map((nm, i) => [COLORS[i], `${nm}${cfg.nodes[nm].P ? " (" + fmt(cfg.nodes[nm].P * sc, 1) + " W)" : ""}`])) + '<p class="hint" style="margin:4px 0 0">dashed lines: each part\'s limit</p>';
+    verdict(v, checks); thermAnim(v.querySelector(".scene"), cfg, r);
+  };
+  v.querySelector(".run").onclick = go; go();
+}
+function heatColor(T, lo, hi) { const u = clamp((T - lo) / (hi - lo || 1), 0, 1); const stops = [[40, 90, 160], [76, 195, 138], [242, 201, 76], [224, 138, 74], [239, 100, 97]]; const s = u * (stops.length - 1); const i = Math.min(stops.length - 2, Math.floor(s)); const f = s - i; return `rgb(${stops[i].map((v, k) => Math.round(v + (stops[i + 1][k] - v) * f)).join(",")})`; }
+function thermAnim(c, cfg, r) {
+  const n = r.names.length; const lo = r.T[0][0]; const hi = Math.max(lo + 5, ...r.T.at(-1), ...r.names.map(k => cfg.nodes[k].max || -1e9));
+  stopAnim();
+  animate(t => {
+    const [x, W, H] = setupCanvas(c, 300); x.fillStyle = "#0a0e0d"; x.fillRect(0, 0, W, H);
+    const k = Math.min(r.T.length - 1, Math.floor(t / 4 * r.T.length)); const T = r.T[k];
+    const pos = r.names.map((_, i) => [W * 0.12 + (W * 0.76) * (n === 1 ? 0.5 : i / (n - 1)), H * 0.42 + (i % 2 ? 50 : -30)]);
+    const amb = [W / 2, H - 30];
+    x.lineWidth = 2; x.font = "11px JetBrains Mono"; x.textAlign = "center";
+    for (const [a, b, R] of cfg.links) { const pa = a === "ambient" ? amb : pos[r.names.indexOf(a)], pb = b === "ambient" ? amb : pos[r.names.indexOf(b)]; x.strokeStyle = "#3a4843"; x.beginPath(); x.moveTo(...pa); x.lineTo(...pb); x.stroke(); x.fillStyle = "#6f7d77"; x.fillText(R < 1 ? R.toFixed(2) : R.toFixed(1) + " K/W", (pa[0] + pb[0]) / 2, (pa[1] + pb[1]) / 2 - 4); }
+    x.fillStyle = "#1e2a38"; x.fillRect(amb[0] - 60, amb[1] - 12, 120, 24); x.fillStyle = "#5aa9e6"; x.fillText(`chamber air ${lo.toFixed(0)} °C`, amb[0], amb[1] + 4);
+    r.names.forEach((nm, i) => { const [px, py] = pos[i]; const rad = 20 + 6 * Math.log10(1 + cfg.nodes[nm].C);
+      x.fillStyle = heatColor(T[i], lo, hi); x.beginPath(); x.arc(px, py, rad, 0, 7); x.fill(); const over = cfg.nodes[nm].max != null && T[i] > cfg.nodes[nm].max;
+      if (over) { x.strokeStyle = "#ef6461"; x.lineWidth = 3; x.stroke(); }
+      x.fillStyle = "#0a0e0d"; x.font = "600 12px JetBrains Mono"; x.fillText(T[i].toFixed(1), px, py + 4);
+      x.fillStyle = "#e6ece8"; x.font = "12px Inter"; x.fillText(nm + (cfg.nodes[nm].P ? " 🔥" : ""), px, py - rad - 6); });
+    x.textAlign = "left"; x.fillStyle = "#e6ece8"; x.font = "600 18px JetBrains Mono"; x.fillText(`t = ${(r.t[k] / 60).toFixed(0)} min`, 14, 28);
+    return k < r.T.length - 1;
+  });
+}
+
+// ========================================================= BATTERY CYCLER
+const OCV = { "li-ion": [[0, .05, .1, .2, .3, .4, .5, .6, .7, .8, .9, 1], [3.0, 3.35, 3.48, 3.6, 3.67, 3.72, 3.77, 3.84, 3.92, 4.0, 4.08, 4.18]],
+  "lifepo4": [[0, .05, .1, .2, .5, .8, .9, .95, 1], [2.5, 3.0, 3.15, 3.22, 3.28, 3.31, 3.33, 3.38, 3.55]], "nimh": [[0, .1, .2, .5, .8, .9, 1], [1.0, 1.15, 1.2, 1.25, 1.3, 1.35, 1.42]] };
+const interp = (x, xs, ys) => { if (x <= xs[0]) return ys[0]; for (let i = 1; i < xs.length; i++) if (x <= xs[i]) return ys[i - 1] + (ys[i] - ys[i - 1]) * (x - xs[i - 1]) / (xs[i] - xs[i - 1]); return ys.at(-1); };
+function parseProfile(s) { const pts = s.split(",").map(q => q.trim().split(":").map(Number)).filter(q => q.length === 2 && q.every(isFinite)); return pts.length ? pts : [[0, 1]]; }
+function battSim(b) {
+  const [sx, sy] = OCV[b.chem]; const S = b.S, P = b.P; const cap = b.cap * P * 3600; const R0 = b.r0 * S / P, R1 = b.r1 * S / P, C1 = b.c1 * P / S; const vcut = b.cutoff * S;
+  const prof = parseProfile(b.profile); const period = prof.at(-1)[0] > 0 ? prof.at(-1)[0] : 1;
+  const load = t => { const tt = t % period; let v = prof[0][1]; for (const [t0, x] of prof) if (tt >= t0) v = x; return v; };
+  let soc = 1, v1 = 0, t = 0, E = 0; const out = { t: [], v: [], soc: [], i: [] }; const dt = 1; let vmin = 99, ipk = 0, brown = 0, prevV = 99, ended = "cutoff";
+  while (t < 14 * 86400) { const ocv = S * interp(soc, sx, sy); const x = load(t); const e = ocv - v1; const disc = e * e - 4 * R0 * x;
+    if (disc < 0) { ended = "cannot deliver the power"; break; } const i = (e - Math.sqrt(disc)) / (2 * R0); const v = ocv - v1 - i * R0;
+    if (t % 30 === 0) { out.t.push(t / 3600); out.v.push(v); out.soc.push(soc * 100); }
+    vmin = Math.min(vmin, v); ipk = Math.max(ipk, i); if (b.brown && prevV >= b.brown * S && v < b.brown * S) brown++; prevV = v;
+    if (v < vcut || soc <= 0) break; E += v * i * dt; soc -= i * dt / cap; if (R1 > 0) v1 += dt * (i / C1 - v1 / (R1 * C1)); t += dt; }
+  if (t >= 14 * 86400) ended = "still running after 14 days";
+  return { ...out, runtime: t / 3600, E: E / 3600, vmin, ipk, brown, ended };
+}
+function viewBattery(p) {
+  if (!p.battery) { const v = stationShell("Battery cycler", "Discharges the product's battery on its load profile with a Thevenin cell model.", "", "", true);
+    v.querySelector(".scene").replaceWith(el("div", { className: "note" }, `${p.name} has no battery. <button class="btn sm" id="addBatt">Fit a battery</button>`)); v.querySelector(".plot").remove();
+    v.querySelector("#addBatt").onclick = () => { p.battery = { chem: "li-ion", cap: 2.0, S: 1, P: 1, r0: 0.05, r1: 0.03, c1: 1500, cutoff: 3.2, brown: 3.0, profile: "0:2", min_h: 2 }; save(); show(); }; return; }
+  const b = p.battery;
+  const F = (id, lab, val, step = "any") => `<label>${lab}<input type="number" id="${id}" value="${val}" step="${step}"></label>`;
+  const v = stationShell("Battery cycler", "Discharges the pack on a repeating power profile until the cutoff voltage. Each cell is an open-circuit voltage curve with a series resistance and one RC pair, combined in series and parallel.",
+  `<label>Chemistry<select id="bC">${Object.keys(OCV).map(s => `<option ${s === b.chem ? "selected" : ""}>${s}</option>`).join("")}</select></label>
+   ${F("bCap", "Cell capacity [Ah]", b.cap)}${F("bS", "Cells in series", b.S, 1)}${F("bP", "Cells in parallel", b.P, 1)}${F("bR0", "R0 per cell [Ω]", b.r0)}${F("bCut", "Cutoff per cell [V]", b.cutoff)}
+   <label style="grid-column:1/-1">Load profile, repeating (time s : power W, …)<input type="text" id="bL" value="${b.profile}"></label>${F("bMin", "Required runtime [h]", b.min_h)}${F("bBr", "Brownout per cell [V]", b.brown)}`);
+  const go = () => {
+    b.chem = v.querySelector("#bC").value; b.cap = +v.querySelector("#bCap").value; b.S = Math.max(1, Math.round(+v.querySelector("#bS").value)); b.P = Math.max(1, Math.round(+v.querySelector("#bP").value));
+    b.r0 = +v.querySelector("#bR0").value; b.cutoff = +v.querySelector("#bCut").value; b.profile = v.querySelector("#bL").value; b.min_h = +v.querySelector("#bMin").value; b.brown = +v.querySelector("#bBr").value; save();
+    const r = battSim(b);
+    const checks = [chk(r.runtime >= b.min_h, "Runtime on the load profile", `${fmt(r.runtime, 2)} h vs at least ${b.min_h} h${r.ended !== "cutoff" ? " (" + r.ended + ")" : ""}`)];
+    if (b.brown) checks.push(chk(r.brown === 0, "Brownouts before cutoff", `${r.brown} dips under ${fmt(b.brown * b.S, 2)} V`));
+    checks.push(chk(null, "Delivered", `${fmt(r.E, 1)} Wh, peak current ${fmt(r.ipk, 2)} A, lowest voltage ${fmt(r.vmin, 2)} V`));
+    const pass = checks.every(c => c.pass !== false); setResult(p, "battery", pass, `${fmt(r.runtime, 1)} h`);
+    plot(v.querySelector(".plot"), { series: [{ x: r.t, y: r.v, color: COLORS[0], w: 1.2 }], xlabel: "time [h]", ylabel: "pack voltage [V]", hlines: [{ y: b.cutoff * b.S, label: "cutoff" }] });
+    v.querySelector(".leg").innerHTML = legend([[COLORS[0], "pack voltage under load"]]);
+    verdict(v, checks); battAnim(v.querySelector(".scene"), b, r);
+  };
+  v.querySelector(".run").onclick = go; go();
+}
+function battAnim(c, b, r) {
+  stopAnim();
+  animate(t => {
+    const [x, W, H] = setupCanvas(c, 300); x.fillStyle = "#0a0e0d"; x.fillRect(0, 0, W, H);
+    const k = Math.min(r.t.length - 1, Math.floor(t / 4 * r.t.length)); const soc = r.soc[k] / 100;
+    const bw = Math.min(W * 0.55, 300), bh = 110, bx = (W - bw) / 2, by = 90;
+    x.strokeStyle = "#a9b6b0"; x.lineWidth = 3; x.strokeRect(bx, by, bw, bh); x.fillStyle = "#a9b6b0"; x.fillRect(bx + bw, by + bh / 2 - 16, 10, 32);
+    x.fillStyle = soc > 0.5 ? "#4cc38a" : soc > 0.2 ? "#f2c94c" : "#ef6461"; x.fillRect(bx + 6, by + 6, (bw - 12) * soc, bh - 12);
+    x.fillStyle = "#0a0e0d"; x.font = "700 28px JetBrains Mono"; x.textAlign = "center"; x.fillText((soc * 100).toFixed(0) + " %", W / 2, by + bh / 2 + 10);
+    x.fillStyle = "#e6ece8"; x.font = "600 16px JetBrains Mono"; x.fillText(`${r.t[k].toFixed(2)} h   ${r.v[k].toFixed(2)} V`, W / 2, by + bh + 36);
+    x.fillStyle = "#a9b6b0"; x.font = "12px Inter"; x.fillText(`${b.S}S${b.P}P ${b.chem}, ${(b.cap * b.P).toFixed(1)} Ah`, W / 2, 50);
+    return k < r.t.length - 1;
+  });
+}
+
+// ===================================================== KITCHEN ROBOT 1.0
+function handlingTest(p) {
+  const he = half(p); const width = 2 * Math.min(he[0], he[1]) * 1000; const gap = 2 * (0.046 - 0.003) * 1000;
+  const H = p.handling || { lift: 0.15, amp: 0.05 }; const a = H.amp * Math.pow(2 * Math.PI * 1.5, 2);
+  const mu = Math.max(1.0, p.friction); const sf = 2 * mu * 40 / (p.mass * (G + a));
+  const fits = width <= gap - 8;
+  const checks = [chk(fits, "Fits across the fingers (8 mm clearance)", `${fmt(width, 0)} mm vs at most ${fmt(gap - 8, 0)} mm`)];
+  if (fits) { checks.push(chk(sf >= 2, "Grip safety factor during the shake", `2·μ·F/(m(g+a)) = ${fmt(sf, 1)} vs at least 2 (40 N per finger, ${fmt(a, 1)} m/s² shake)`));
+    checks.push(chk(null, "Heaviest product it could hold here", `${fmt(2 * mu * 40 / (2 * (G + a)), 2)} kg at a safety factor of 2`)); }
+  return { width, gap, sf, fits, checks, pass: checks.every(c => c.pass !== false) };
+}
+function viewHandling(p) {
+  const v = stationShell("Kitchen robot 1.0", "The robot's job in the lab: pick the product off the counter, lift it, shake it and put it back. Here the station checks the gripper's limits. The full lab runs the arm in MuJoCo and also measures slip.",
+  `<label>Shake amplitude <span class="val" id="kAv">${(p.handling.amp * 100).toFixed(0)} cm</span><input type="range" id="kA" min="0.01" max="0.12" step="0.01" value="${p.handling.amp}"></label>
+   <label>Robot task<select id="kV"><option value="kitchen_pick">pick an item into the sink</option><option value="kitchen_drawer">open the drawer</option><option value="humanoid_door">humanoid: open a door</option><option value="humanoid_walk">humanoid: walk</option></select></label>`);
+  const vid = el("video", { autoplay: true, loop: true, muted: true, playsInline: true, src: "../img/kitchen_pick.mp4" }); vid.muted = true;
+  v.querySelector(".scene").replaceWith(vid);
+  v.querySelector("#kV").onchange = e => { vid.src = "../img/" + e.target.value + ".mp4"; vid.play().catch(() => {}); };
+  v.querySelector("#kA").oninput = e => v.querySelector("#kAv").textContent = (+e.target.value * 100).toFixed(0) + " cm";
+  const go = () => { p.handling.amp = +v.querySelector("#kA").value; save(); const r = handlingTest(p); setResult(p, "handling", r.pass, r.fits ? `SF ${fmt(r.sf, 1)}` : "too wide");
+    gripDraw(v.querySelector(".plot"), p, r); v.querySelector(".leg").innerHTML = '<p class="hint" style="margin:4px 0 0">Gripper seen from above: 86 mm opening, rubber pads, 40 N per finger. The product is turned so its narrow side goes between the fingers.</p>'; verdict(v, r.checks); };
+  v.querySelector(".run").onclick = go; go();
+}
+function gripDraw(c, p, r) {
+  const [x, W, H] = setupCanvas(c, 200); x.fillStyle = "#0a0e0d"; x.fillRect(0, 0, W, H);
+  const he = half(p); const s = Math.min(1.6, (W - 80) / 160); const cx = W / 2, cy = H / 2; const L = 2 * Math.max(he[0], he[1]) * 1000;
+  const wid = r.width; const open = Math.min(r.gap, Math.max(wid, 0) + (r.fits ? 0 : 0));
+  x.fillStyle = p.shape === "cylinder" ? "#e9e3d6" : "#e08a4a";
+  if (p.shape === "cylinder") { x.beginPath(); x.arc(cx, cy, wid / 2 * s, 0, 7); x.fill(); } else x.fillRect(cx - Math.min(L, 180) / 2 * s, cy - wid / 2 * s, Math.min(L, 180) * s, wid * s);
+  const fy = r.fits ? wid / 2 : r.gap / 2;
+  x.fillStyle = r.fits ? "#a9b6b0" : "#ef6461";
+  [-1, 1].forEach(sg => { x.fillRect(cx - 18 * s, cy + sg * (fy * s) + (sg > 0 ? 0 : -10 * s), 36 * s, 10 * s); });
+  x.strokeStyle = "#6f7d77"; x.setLineDash([4, 4]); x.strokeRect(cx - 22 * s, cy - r.gap / 2 * s - 10 * s, 44 * s, (r.gap + 20) * s); x.setLineDash([]);
+  x.fillStyle = "#a9b6b0"; x.font = "11px JetBrains Mono"; x.textAlign = "left"; x.fillText(`product ${wid.toFixed(0)} mm across, opening ${r.gap.toFixed(0)} mm`, 10, H - 10);
+}
+
+// ================================================================= shell UI
+const STATIONS = [["drop", "Drop tower", viewDrop], ["tilt", "Tilt table", viewTilt], ["vibration", "Shaker", viewVib], ["thermal", "Thermal chamber", viewThermal], ["battery", "Battery cycler", viewBattery], ["handling", "Kitchen robot 1.0", viewHandling]];
+function stationShell(title, desc, controls, extra = "", noRun = false) {
+  const v = $("#stationView"); v.innerHTML = `<div class="station">
+    <div class="panel card"><h3>${title}</h3><p class="d">${desc}</p><canvas class="scene"></canvas>
+      <div class="ctrl">${controls}</div>${extra}${noRun ? "" : '<button class="btn pri run">Run test</button>'}</div>
+    <div class="panel card"><h3>Result</h3><p class="d">${cur().name}</p><canvas class="plot"></canvas><div class="leg"></div><div class="verdict"></div></div></div>`;
+  return v;
+}
+function chk(pass, label, detail) { return { pass, label, detail }; }
+function verdict(v, checks) { v.querySelector(".verdict").innerHTML = checks.map(c => `<div class="chk ${c.pass === true ? "pass" : c.pass === false ? "fail" : "info"}"><span class="b">${c.pass === true ? "PASS" : c.pass === false ? "FAIL" : "INFO"}</span><div>${c.label}<span class="m">${c.detail}</span></div></div>`).join(""); }
+function setResult(p, st, pass, text) { (results[p.id] ||= {})[st] = { pass, text }; renderStations(); renderSummary(); }
+function renderStations() { const r = results[sel] || {}; $("#stations").innerHTML = STATIONS.map(([k, n]) => `<button class="st ${k === station ? "on" : ""}" data-k="${k}"><span class="dot ${r[k] ? (r[k].pass ? "pass" : "fail") : ""}"></span>${n}</button>`).join("");
+  $("#stations").querySelectorAll(".st").forEach(b => b.onclick = () => { station = b.dataset.k; show(); }); }
+function renderSummary() { const p = cur(); $("#sumName").textContent = p.name; const r = results[p.id] || {};
+  $("#sumgrid").innerHTML = STATIONS.map(([k, n]) => `<div><b>${n}</b><span class="pill ${r[k] ? (r[k].pass ? "pass" : "fail") : "none"}">${r[k] ? (r[k].pass ? "PASS" : "FAIL") + " · " + r[k].text : "not run"}</span></div>`).join(""); }
+function show() { renderStations(); renderSummary(); const f = STATIONS.find(s => s[0] === station)[2]; f(cur()); }
+
+function runAllQuiet(p) {
+  const d = dropTest(p); setResult(p, "drop", d.pass, `${fmt(d.worst.peak, 0)} g`);
+  const t = tiltTest(p); setResult(p, "tilt", t.pass, `${t.worst.event} ${fmt(t.worst.angle, 0)}°`);
+  if (p.vib) { const v = vibTest(p); setResult(p, "vibration", v.pass, `${fmt(v.res[0].fr, 0)} Hz`); }
+  const cfg = thermalCfg(p); if (cfg) { const r = thermalSim(cfg, cfg.ambient); const last = r.T.at(-1); const pass = r.names.every((nm, i) => cfg.nodes[nm].max == null || last[i] <= cfg.nodes[nm].max); setResult(p, "thermal", pass, `${fmt(Math.max(...last), 0)} °C max`); }
+  if (p.battery) { const r = battSim(p.battery); const pass = r.runtime >= p.battery.min_h && (!p.battery.brown || r.brown === 0); setResult(p, "battery", pass, `${fmt(r.runtime, 1)} h`); }
+  const h = handlingTest(p); setResult(p, "handling", h.pass, h.fits ? `SF ${fmt(h.sf, 1)}` : "too wide");
+}
+
+// ------------------------------------------------------------- bench + spec
+function renderBench() {
+  $("#plist").innerHTML = bench.map(p => `<button class="prod ${p.id === sel ? "on" : ""}" data-id="${p.id}"><span class="ic">${p.icon || ICONS[p.category] || "⬛"}</span><span><b>${p.name}</b><span>${p.category} · ${(p.mass * 1000).toFixed(0)} g</span></span></button>`).join("");
+  $("#plist").querySelectorAll(".prod").forEach(b => b.onclick = () => { sel = b.dataset.id; save(); renderBench(); renderSpec(); show(); });
+}
+function renderSpec(rebuild = true) {
+  const p = cur(); const he = half(p);
+  const num = (k, lab, val, u, step = "any") => `<div class="f"><span>${lab} <span class="u">${u}</span></span><input type="number" data-k="${k}" value="${val}" step="${step}"></div>`;
+  const dims = p.shape === "box" ? num("sx", "Length", +(p.size[0] * 1000).toFixed(1), "mm") + num("sy", "Width", +(p.size[1] * 1000).toFixed(1), "mm") + num("sz", "Height", +(p.size[2] * 1000).toFixed(1), "mm")
+    : num("sr", "Diameter", +(p.size[0] * 2000).toFixed(1), "mm") + num("sh", "Height", +(p.size[1] * 1000).toFixed(1), "mm");
+  $("#spec").innerHTML = `
+    <div class="f"><span>Name</span><input type="text" data-k="name" value="${p.name.replace(/"/g, "&quot;")}" style="font-family:var(--sans)"></div>
+    <div class="f"><span>Category</span><select data-k="category">${["electronics", "kitchenware", "toy", "tool", "packaging", "other"].map(c => `<option ${c === p.category ? "selected" : ""}>${c}</option>`).join("")}</select></div>
+    <div class="f"><span>Shape</span><select data-k="shape"><option ${p.shape === "box" ? "selected" : ""}>box</option><option ${p.shape === "cylinder" ? "selected" : ""}>cylinder</option></select></div>
+    ${dims}${num("mass", "Mass", +(p.mass * 1000).toFixed(1), "g")}
+    <div class="f"><span>Case</span><select data-k="case"><option value="">${(p.case_k / 1e3).toFixed(0)} kN/m, ζ ${p.case_z}</option>${Object.keys(CASES).map(s => `<option>${s}</option>`).join("")}</select></div>
+    ${num("max_g", "Survives up to", p.max_g, "g")}${num("friction", "Friction μ", p.friction, "")}
+    <details class="more"><summary>Heat source and limits</summary>
+      ${p.thermal ? '<p class="hint">This product has a detailed thermal network (edit it in the YAML).</p>' : num("heatP", "Heat source", p.heat?.P ?? 0, "W") + num("heatHot", "Hot part limit", p.heat?.max_hot ?? 85, "°C") + num("heatSkin", "Case limit", p.heat?.max_skin ?? 45, "°C")}
+      ${num("min_slide", "Must not slide below", p.min_slide, "°")}${num("min_tip", "Must not tip below", p.min_tip, "°")}
+      ${num("comx", "CoM offset, length", +(p.com[0] * 1000).toFixed(1), "mm")}
+    </details>
+    <p class="hint">Changes are kept in this browser. ${p.custom ? "" : "Presets come from the lab's <code class='mono'>products/</code> folder."}</p>`;
+  $("#spec").querySelectorAll("[data-k]").forEach(inp => inp.onchange = () => {
+    const k = inp.dataset.k, v = inp.value, n = +v;
+    if (k === "name") p.name = v; else if (k === "category") { p.category = v; if (p.custom) p.icon = ICONS[v]; }
+    else if (k === "shape") { if (v !== p.shape) { p.size = v === "box" ? [2 * he[0], 2 * he[1], 2 * he[2]] : [Math.min(he[0], he[1]), 2 * he[2]]; p.shape = v; } }
+    else if (k === "sx") p.size[0] = n / 1000; else if (k === "sy") p.size[1] = n / 1000; else if (k === "sz") p.size[2] = n / 1000;
+    else if (k === "sr") p.size[0] = n / 2000; else if (k === "sh") p.size[1] = n / 1000;
+    else if (k === "mass") p.mass = Math.max(0.001, n / 1000); else if (k === "case") { if (v) [p.case_k, p.case_z] = CASES[v]; }
+    else if (k === "heatP") (p.heat ||= { P: 0, max_hot: 85, max_skin: 45, ambient: 25 }).P = n; else if (k === "heatHot") (p.heat ||= {}).max_hot = n; else if (k === "heatSkin") (p.heat ||= {}).max_skin = n;
+    else if (k === "comx") p.com[0] = n / 1000; else p[k] = n;
+    save(); renderBench(); delete results[p.id]; renderSpec(); show();
+  });
+}
+function toYAML(p) {
+  const L = []; const q = s => JSON.stringify(s);
+  L.push(`name: ${q(p.name)}`, `category: ${p.category}`, `geometry: {shape: ${p.shape}, size: [${p.size.map(v => +v.toFixed(5)).join(", ")}]}`, `mass: ${+p.mass.toFixed(4)}`, `com_offset: [${p.com.map(v => +v.toFixed(4)).join(", ")}]`,
+    `material: {friction: ${p.friction}, case_stiffness: ${p.case_k.toExponential(2)}, case_damping: ${p.case_z}}`, `limits:`, `  max_shock_g: ${p.max_g}`, `  min_slide_angle_deg: ${p.min_slide}`, `  min_tip_angle_deg: ${p.min_tip}`, `tests:`,
+    `  drop:`, `    heights: [${[...new Set([...p.drop.heights, p.drop.req_h])].sort((a, b) => a - b).join(", ")}]`, `    surfaces: [${p.drop.surface}]`, `    required: {height: ${p.drop.req_h}, surface: ${p.drop.surface}}`, `  tilt: {}`);
+  if (p.vib) { const V = p.vib; L.push(`  vibration:`, `    mount_stiffness: ${V.k.toExponential(2)}`, `    mount_damping_ratio: ${V.zeta}`, `    input_g: ${V.input_g}`, `    f_min: ${V.f_min}`, `    f_max: ${V.f_max}`);
+    if (V.comps.length) { L.push(`    components:`); V.comps.forEach(c => L.push(`      - {name: ${q(c.name)}, mass: ${+c.mass.toFixed(5)}, stiffness: ${c.k.toExponential(3)}, damping_ratio: ${c.zeta}${c.max_g ? ", max_g: " + c.max_g : ""}}`)); }
+    if (V.band) L.push(`    avoid_band: [${V.band.join(", ")}]`); }
+  const t = thermalCfg(p); if (t) { L.push(`  thermal:`, `    ambient_c: ${t.ambient}`, `    nodes:`); for (const [k, n] of Object.entries(t.nodes)) L.push(`      ${k}: {C: ${+n.C.toFixed(3)}${n.P ? ", power_w: " + n.P : ""}${n.max != null ? ", max_c: " + n.max : ""}}`);
+    L.push(`    links:`); t.links.forEach(([a, b, r]) => L.push(`      - [${a}, ${b}, ${+r.toFixed(4)}]`)); L.push(`    duration_s: ${t.duration}`); }
+  if (p.battery) { const b = p.battery; L.push(`  battery:`, `    chemistry: ${b.chem}`, `    capacity_ah: ${b.cap}`, `    series: ${b.S}`, `    parallel: ${b.P}`, `    r0_ohm: ${b.r0}`, `    r1_ohm: ${b.r1}`, `    c1_f: ${b.c1}`, `    cutoff_v: ${b.cutoff}`, `    brownout_v: ${b.brown}`,
+    `    load: {type: power, profile: [${parseProfile(b.profile).map(([a, c]) => `[${a}, ${c}]`).join(", ")}]}`, `    min_runtime_h: ${b.min_h}`); }
+  L.push(`  handling:`, `    lift_height: ${p.handling.lift}`, `    shake_amplitude: ${p.handling.amp}`);
+  return L.join("\n") + "\n";
+}
+
+$("#newBtn").onclick = () => { const p = blankProduct(); bench.push(p); sel = p.id; save(); renderBench(); renderSpec(); show(); };
+$("#dupBtn").onclick = () => { const p = clone(cur()); p.id = "p" + Date.now().toString(36); p.name += " (copy)"; p.custom = true; bench.push(p); sel = p.id; save(); renderBench(); renderSpec(); show(); };
+$("#delBtn").onclick = () => { if (bench.length <= 1) { bench = clone(PRESETS); sel = bench[0].id; } else { bench = bench.filter(p => p.id !== sel); sel = bench[0].id; } save(); renderBench(); renderSpec(); show(); };
+$("#runAll").onclick = () => { runAllQuiet(cur()); show(); };
+$("#yamlBtn").onclick = () => { const p = cur(); const blob = new Blob([toYAML(p)], { type: "text/yaml" }); const a = el("a", { href: URL.createObjectURL(blob), download: p.name.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "") + ".yaml" }); document.body.append(a); a.click(); a.remove(); };
+let rz; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(show, 200); });
+
+if (window.innerWidth <= 980) $("#specBox").open = false;
+load(); renderBench(); renderSpec(); runAllQuiet(cur()); show();
+</script>
+</body>
+</html>
