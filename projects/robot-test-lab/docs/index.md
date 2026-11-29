@@ -30,8 +30,8 @@ hide:
   <div class="stat"><span class="num">13</span><span class="label">Tests, including URDF round-trip checks</span></div>
 </div>
 
-!!! tip "Makerspace: test things in your browser"
-    Put a product on the bench, or build your own, and run it through the [drop tower, tilt table, shaker, thermal chamber, battery cycler and Kitchen robot 1.0's gripper](makerspace/). Change the size, mass, case, heat source or battery and retest. Then export the YAML and run the full MuJoCo tests with `robotlab test`.
+!!! tip "Makerspace: a blocky lab you can walk around"
+    Walk around a block-built lab in your browser. Pick a product at the workbench, or build your own, then walk up to a station and run it through the [drop tower, tilt table, shaker, thermal chamber, battery cycler and Kitchen robot 1.0's gripper](makerspace/). Change the size, mass, case, heat source or battery and retest. Then export the YAML and run the full MuJoCo tests with `robotlab test`.
 
 ## What it is
 
