@@ -20,6 +20,10 @@ hide:
 
 <div class="grid cards" markdown>
 
+-   :material-expansion-card: **[GPU Humanoid Walk](https://lakshanandsugumar.github.io/projects/gpu-humanoid-walk/)**
+
+    2,048 humanoids learn to walk at once on one RTX 4070 laptop GPU. MuJoCo MJX / Warp, PPO from scratch in JAX, push recovery. Dec 2026.
+
 -   :material-robot-outline: **[Robot Test Lab](https://lakshanandsugumar.github.io/projects/robot-test-lab/)**
 
     MuJoCo lab with an in-browser [makerspace](https://lakshanandsugumar.github.io/projects/robot-test-lab/makerspace/): build a product and drop, tilt, shake, heat and discharge it. Kitchen robot 1.0 and a door-opening humanoid. Nov 2026 – now.
