@@ -58,6 +58,21 @@ Share of robots that fell within 10 s while kicked every 3 s (5 commands x 256 r
 
 Videos: [robust policy tour](img/gpu2_robust_tour.mp4) · [baseline tour](img/gpu_tour.mp4)
 
+### Single-kick benchmark
+
+Each robot gets one horizontal kick after 2 s of standing or walking at 0.5 m/s, then is watched for 4 s:
+8 directions x 10 kick sizes (0.25-3 m/s), 32 robots per cell, 5,120 episodes per policy.
+
+| Policy | Mean largest kick survived (standing) | Walking 0.5 m/s | Fall rate at 1.5 m/s (walking) |
+|---|---:|---:|---:|
+| Run 1 (standard pushes) | 0.84 m/s | 0.84 m/s | 65% |
+| Run 2 (robust pushes) | **1.59 m/s** | **1.66 m/s** | **1%** |
+
+![Largest kick survived by direction](img/push_polar.png)
+
+<video src="img/push_side_by_side.mp4" controls muted playsinline width="100%"></video>
+<p class="cap">Same start, same 0.5 m/s walk, same 1.5 m/s sideways kick at t = 2 s. Left: Run 1 falls (frame held and dimmed). Right: Run 2 keeps walking. One trial, the first seed where the outcomes differed; the table above is the real comparison.</p>
+
 ## Limits
 
 - Pushes and the robot model are the only randomisation; there is no terrain, friction or mass randomisation yet, and no real robot to transfer to.
