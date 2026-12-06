@@ -484,6 +484,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Push recovery">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#single-kick-benchmark" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Single-kick benchmark
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -572,6 +589,23 @@
       
     </span>
   </a>
+  
+    <nav class="md-nav" aria-label="Push recovery">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#single-kick-benchmark" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Single-kick benchmark
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -759,6 +793,37 @@
 </tbody>
 </table>
 <p>Videos: <a href="../img/gpu2_robust_tour.mp4">robust policy tour</a> · <a href="../img/gpu_tour.mp4">baseline tour</a></p>
+<h3 id="single-kick-benchmark">Single-kick benchmark<a class="headerlink" href="#single-kick-benchmark" title="Permanent link">¶</a></h3>
+<p>Each robot gets one horizontal kick after 2 s of standing or walking at 0.5 m/s, then is watched for 4 s:
+8 directions x 10 kick sizes (0.25-3 m/s), 32 robots per cell, 5,120 episodes per policy.</p>
+<table>
+<thead>
+<tr>
+<th>Policy</th>
+<th style="text-align: right;">Mean largest kick survived (standing)</th>
+<th style="text-align: right;">Walking 0.5 m/s</th>
+<th style="text-align: right;">Fall rate at 1.5 m/s (walking)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Run 1 (standard pushes)</td>
+<td style="text-align: right;">0.84 m/s</td>
+<td style="text-align: right;">0.84 m/s</td>
+<td style="text-align: right;">65%</td>
+</tr>
+<tr>
+<td>Run 2 (robust pushes)</td>
+<td style="text-align: right;"><strong>1.59 m/s</strong></td>
+<td style="text-align: right;"><strong>1.66 m/s</strong></td>
+<td style="text-align: right;"><strong>1%</strong></td>
+</tr>
+</tbody>
+</table>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../img/push_polar.png" data-desc-position="bottom"><img alt="Largest kick survived by direction" src="../img/push_polar.png"></a></p>
+<video src="img/push_side_by_side.mp4" controls="" muted="" playsinline="" width="100%"></video>
+<p class="cap">Same start, same 0.5 m/s walk, same 1.5 m/s sideways kick at t = 2 s. Left: Run 1 falls (frame held and dimmed). Right: Run 2 keeps walking. One trial, the first seed where the outcomes differed; the table above is the real comparison.</p>
+
 <h2 id="limits">Limits<a class="headerlink" href="#limits" title="Permanent link">¶</a></h2>
 <ul>
 <li>Pushes and the robot model are the only randomisation; there is no terrain, friction or mass randomisation yet, and no real robot to transfer to.</li>
