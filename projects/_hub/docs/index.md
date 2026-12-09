@@ -20,6 +20,10 @@ hide:
 
 <div class="grid cards" markdown>
 
+-   :material-factory: **[Actuator Cell Twin](https://lakshanandsugumar.github.io/projects/actuator-cell-twin/)**
+
+    Virtual commissioning of a humanoid joint actuator assembly and test cell: Structured Text PLC, plant sim, OPC UA, web HMI, 52 tests. Dec 2026.
+
 -   :material-expansion-card: **[GPU Humanoid Walk](https://lakshanandsugumar.github.io/projects/gpu-humanoid-walk/)**
 
     2,048 humanoids learn to walk at once on one RTX 4070 laptop GPU. MuJoCo MJX / Warp, PPO from scratch in JAX, push recovery. Dec 2026.
