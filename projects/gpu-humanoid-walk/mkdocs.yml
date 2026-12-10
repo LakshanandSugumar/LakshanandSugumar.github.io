@@ -78,6 +78,8 @@ extra_javascript:
 
 not_in_nav: |
   static
+repo_url: https://github.com/LakshanandSugumar/gpu-humanoid-walk
+repo_name: gpu-humanoid-walk
 copyright: "Copyright &copy; 2026 Lakshanand Sugumar · Arizona State University, Polytechnic · <a href=\"https://www.lakshanand.dev\">lakshanand.dev</a>"
 extra:
   generator: false

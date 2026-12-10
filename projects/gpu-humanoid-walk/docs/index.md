@@ -15,7 +15,7 @@ hide:
 <p class="meta">Same 1.5 m, 58 kg, 12-joint biped as my <a href="https://lakshanandsugumar.github.io/projects/robot-test-lab/">robot lab</a> and humanoid-balance work. There it walked with a hand-built whole-body controller; here it learns a gait end to end from a velocity command.</p>
 <p class="tag-row"><span>MuJoCo MJX</span><span>MuJoCo Warp</span><span>JAX</span><span>CUDA</span><span>PPO (from scratch)</span><span>Domain randomisation</span><span>Fedora Linux</span></p>
 
-[How it works](how-it-works.md){ .md-button .md-button--primary } [Results](results.md){ .md-button }
+[How it works](how-it-works.md){ .md-button .md-button--primary } [Results](results.md){ .md-button } [GitHub](https://github.com/LakshanandSugumar/gpu-humanoid-walk){ .md-button }
 </div>
 
 <div class="lp-media" markdown>
@@ -50,4 +50,4 @@ The policy gets a command (walk forward up to 1 m/s, backward, sideways, turn) a
 - **Push recovery.** Training 3x longer against kicks up to 1.0 m/s every 3 s cut falls under those kicks from about 30% to 1.3%, and it stays up through 85% of 1.5 m/s kicks it never saw in training.
 - **Debugging the Warp backend.** It crashed at first. The cause was resetting fallen robots one by one, which also tried to reset a contact buffer that Warp shares across all robots. The fix made training 2.7x faster end to end.
 
-[All numbers, curves and the four training runs](results.md){ .md-button }
+[All numbers, curves and the four training runs](results.md){ .md-button } [Code on GitHub](https://github.com/LakshanandSugumar/gpu-humanoid-walk){ .md-button }
