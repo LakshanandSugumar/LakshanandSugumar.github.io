@@ -40,6 +40,10 @@ hide:
 
     IEEE paper draft: telling encoder faults apart from collisions and payload changes.
 
+-   :material-human-handsdown: **[Humanoid Fall Hazard Paper](https://lakshanandsugumar.github.io/projects/humanoid-fall-hazard/)**
+
+    IEEE paper under review: how far a falling humanoid reaches, eight robots in MuJoCo and Isaac Sim.
+
 -   :material-factory: **[Siemens S7-1500 Production Cell](https://lakshanandsugumar.github.io/projects/siemens-production-cell/)**
 
     S7-GRAPH sequences, WinCC HMI and an OPC UA OEE dashboard. Nov 2026 – now.
