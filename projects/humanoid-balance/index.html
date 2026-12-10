@@ -1,0 +1,820 @@
+<!DOCTYPE html><html lang="en" class="no-js"><head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="A 1.5 m, 58 kg, 12-joint torque-controlled biped in MuJoCo that stays upright when shoved. Whole-body QP every 2 ms, ankle, hip and capture-point stepping strategies, 512 push episodes and a hardware robustness study.">
+      
+      
+      
+        <link rel="canonical" href="https://lakshanandsugumar.github.io/projects/humanoid-balance/">
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="static/logo.svg">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+    
+    
+      
+        <title>Humanoid Push Recovery: whole-body QP and capture-point stepping - Humanoid Push Recovery · Lakshanand Sugumar</title>
+      
+    
+    
+      <link rel="stylesheet" href="assets/stylesheets/main.ec1eaa64.min.css">
+      
+        
+        <link rel="stylesheet" href="assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,700,700i%7CJetBrains+Mono:400,400i,700,700i&amp;display=fallback">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="stylesheets/extra.css">
+    
+    <script>__md_scope=new URL(".",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  
+  
+  
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Humanoid Push Recovery · Lakshanand Sugumar">
+  <meta property="og:title" content="Humanoid Push Recovery: whole-body QP and capture-point stepping · Humanoid Push Recovery · Lakshanand Sugumar">
+  <meta property="og:description" content="A 1.5 m, 58 kg, 12-joint torque-controlled biped in MuJoCo that stays upright when shoved. Whole-body QP every 2 ms, ankle, hip and capture-point stepping strategies, 512 push episodes and a hardware robustness study.">
+  <meta property="og:url" content="https://lakshanandsugumar.github.io/projects/humanoid-balance/">
+  <meta property="og:image" content="https://lakshanandsugumar.github.io/projects/humanoid-balance/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Humanoid Push Recovery: whole-body QP and capture-point stepping · Humanoid Push Recovery · Lakshanand Sugumar">
+  <meta name="twitter:description" content="A 1.5 m, 58 kg, 12-joint torque-controlled biped in MuJoCo that stays upright when shoved. Whole-body QP every 2 ms, ankle, hip and capture-point stepping strategies, 512 push episodes and a hardware robustness study.">
+  <meta name="twitter:image" content="https://lakshanandsugumar.github.io/projects/humanoid-balance/og.png">
+  
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"CreativeWork","name":"Humanoid Push Recovery: whole-body QP and capture-point stepping \u00b7 Humanoid Push Recovery \u00b7 Lakshanand Sugumar","description":"A 1.5 m, 58 kg, 12-joint torque-controlled biped in MuJoCo that stays upright when shoved. Whole-body QP every 2 ms, ankle, hip and capture-point stepping strategies, 512 push episodes and a hardware robustness study.","url":"https://lakshanandsugumar.github.io/projects/humanoid-balance/","image":"https://lakshanandsugumar.github.io/projects/humanoid-balance/og.png","author":{"@type":"Person","name":"Lakshanand Sugumar","url":"https://lakshanand.dev/","sameAs":["https://www.linkedin.com/in/lakshanand-sugumar","https://github.com/LakshanandSugumar"]}}
+  </script>
+  
+
+  <link href="assets/stylesheets/glightbox.min.css" rel="stylesheet"><script src="assets/javascripts/glightbox.min.js"></script><style id="glightbox-style">
+            html.glightbox-open { overflow: initial; height: 100%; }
+            .gslide-title { margin-top: 0px; user-select: text; }
+            .gslide-desc { color: #666; user-select: text; }
+            .gslide-image img { background: white; }
+            .gscrollbar-fixer { padding-right: 15px; }
+            .gdesc-inner { font-size: 0.75rem; }
+            body[data-md-color-scheme="slate"] .gdesc-inner { background: var(--md-default-bg-color); }
+            body[data-md-color-scheme="slate"] .gslide-title { color: var(--md-default-fg-color); }
+            body[data-md-color-scheme="slate"] .gslide-desc { color: var(--md-default-fg-color); }
+        </style></head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#humanoid-push-recovery" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow md-header--lifted" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="." title="Humanoid Push Recovery · Lakshanand Sugumar" class="md-header__button md-logo" aria-label="Humanoid Push Recovery · Lakshanand Sugumar" data-md-component="logo">
+      
+  <img src="static/logo.svg" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"></path></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Humanoid Push Recovery · Lakshanand Sugumar
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Humanoid Push Recovery: whole-body QP and capture-point stepping
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom" aria-label="Switch to dark mode" type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden="">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"></path></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom" aria-label="Switch to light mode" type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden="">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"></path></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"></path></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required="">
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"></path></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"></path></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"></path></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix="">
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+    
+      
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+    
+  
+  
+    <li class="md-tabs__item md-tabs__item--active">
+      <a href="." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+    
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+                
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" hidden="">
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="." title="Humanoid Push Recovery · Lakshanand Sugumar" class="md-nav__button md-logo" aria-label="Humanoid Push Recovery · Lakshanand Sugumar" data-md-component="logo">
+      
+  <img src="static/logo.svg" alt="logo">
+
+    </a>
+    Humanoid Push Recovery · Lakshanand Sugumar
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix="">
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="." class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
+      
+        <li class="md-nav__item">
+  <a href="#what-it-does" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What it does
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#results" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Results
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Results">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#one-recovery-step-by-step" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        One recovery, step by step
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#what-it-would-take-on-hardware" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What it would take on hardware
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#more-clips" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        More clips
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#how-it-was-built" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How it was built
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+                
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" hidden="">
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
+      
+        <li class="md-nav__item">
+  <a href="#what-it-does" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What it does
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#results" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Results
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Results">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#one-recovery-step-by-step" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        One recovery, step by step
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#what-it-would-take-on-hardware" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What it would take on hardware
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#more-clips" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        More clips
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#how-it-was-built" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How it was built
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+  
+
+
+
+
+<div class="hero">
+<p class="eyebrow">Independent project · Whole-body control · Nov 2026</p>
+<h1 id="humanoid-push-recovery">Humanoid Push Recovery<a class="headerlink" href="#humanoid-push-recovery" title="Permanent link">¶</a></h1>
+<p class="pitch">A torque-controlled humanoid that stays on its feet when shoved. A whole-body QP balances the robot every 2 ms, and when a push is too big for the ankles, a capture-point planner puts a foot where the robot can stop.</p>
+<p class="meta">The same 1.5 m, 58 kg biped later walks with this controller in my <a href="https://lakshanandsugumar.github.io/projects/robot-test-lab/">robot test lab</a> and learns to walk on a GPU in <a href="https://lakshanandsugumar.github.io/projects/gpu-humanoid-walk/">GPU Humanoid Walk</a>.</p>
+<p class="tag-row"><span>MuJoCo</span><span>Whole-body QP</span><span>Floating-base dynamics</span><span>Divergent component of motion</span><span>Capture point</span><span>Python</span></p>
+</div>
+<div class="lp-media">
+<video autoplay="autoplay" controls="controls" loop="loop" muted="muted" playsinline="playsinline" poster="img/hero_ankle_vs_step_poster.jpg" preload="metadata" style="max-width:100%"><source src="img/hero_ankle_vs_step.mp4" type="video/mp4"></video>
+<p class="cap">Same robot, same 35 N·s shove from behind. Left: ankle-only balance falls. Right: the stepping controller re-plans one step in flight and stops.</p>
+</div>
+<div class="stat-row">
+  <div class="stat"><span class="num">50 N·s</span><span class="label">Largest push from behind survived with stepping (ankles alone: 15)</span></div>
+  <div class="stat"><span class="num">34.4 N·s</span><span class="label">Mean over 8 push directions with stepping (ankle only: 20.0)</span></div>
+  <div class="stat"><span class="num">512</span><span class="label">Push episodes: 8 directions × 16 impulses × 4 controllers</span></div>
+  <div class="stat"><span class="num">10 ms</span><span class="label">Sensing latency tolerated; 20 ms cuts push tolerance by 60%</span></div>
+</div>
+
+<h2 id="what-it-does">What it does<a class="headerlink" href="#what-it-does" title="Permanent link">¶</a></h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Robot</strong></td>
+<td>1.5 m, 58 kg biped, 6-DoF legs, per-joint torque limits of a quasi-direct-drive leg (80–250 Nm)</td>
+</tr>
+<tr>
+<td><strong>Controller</strong></td>
+<td>One dense QP per 2 ms tick over joint accelerations and the forces at the four corners of each sole: exact floating-base dynamics, friction pyramids, unilateral contacts, torque limits. Tasks: centre of mass, torso orientation, centroidal angular momentum, swing foot, posture</td>
+</tr>
+<tr>
+<td><strong>Strategies</strong></td>
+<td>Joint-PD baseline; ankle (DCM feedback with the CoP kept inside the feet); ankle + hip (upper-body rotation); capture-point stepping with in-flight re-planning, multi-step recovery and a closing step</td>
+</tr>
+<tr>
+<td><strong>Test</strong></td>
+<td>A constant force on the chest for 0.1 s. Score = largest impulse survived with every smaller impulse on the 5 N·s grid also survived. A fall = pelvis below 0.55 m, torso past 50°, or anything but a sole touching the floor within 4 s</td>
+</tr>
+</tbody>
+</table>
+<h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">¶</a></h2>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="img/push_polar.png" data-desc-position="bottom"><img alt="Largest push survived by direction for each controller" src="img/push_polar.png"></a></p>
+<table>
+<thead>
+<tr>
+<th>Controller</th>
+<th style="text-align: right;">From behind</th>
+<th style="text-align: right;">From front</th>
+<th style="text-align: right;">Sideways (avg L/R)</th>
+<th style="text-align: right;">Mean of 8 directions</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Joint PD baseline</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">15.6 N·s</td>
+</tr>
+<tr>
+<td>WBC, ankle</td>
+<td style="text-align: right;">15</td>
+<td style="text-align: right;">15</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">20.0 N·s</td>
+</tr>
+<tr>
+<td>WBC, ankle + hip</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">15</td>
+<td style="text-align: right;">25</td>
+<td style="text-align: right;">24.4 N·s</td>
+</tr>
+<tr>
+<td><strong>WBC, capture-point stepping</strong></td>
+<td style="text-align: right;"><strong>50</strong></td>
+<td style="text-align: right;"><strong>35</strong></td>
+<td style="text-align: right;"><strong>30</strong></td>
+<td style="text-align: right;"><strong>34.4 N·s</strong></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Stepping roughly triples the forward push the ankles alone can take</strong> (50 vs. 15 N·s, a CoM velocity jump of about 0.85 m/s), and it is never worse than the other controllers in any direction.</li>
+<li><strong>The hip strategy adds about 20%</strong> over ankle-only. The upper body is one rigid block with no waist joint, so it can only pitch by bending both hips. That limit is in the model, not the controller.</li>
+<li><strong>The PD baseline fails from the front at 5 N·s.</strong> Its stiff standing pose sits near the heels, so it has almost no backward margin. The whole-body controller centres the DCM and gets the same margin both ways.</li>
+<li><strong>Diagonal pushes from the front are the hardest case for stepping</strong> (25 N·s): the first step must go backward and sideways at once, and the leg's backward reach is short.</li>
+</ul>
+<h3 id="one-recovery-step-by-step">One recovery, step by step<a class="headerlink" href="#one-recovery-step-by-step" title="Permanent link">¶</a></h3>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="img/step_timeseries.png" data-desc-position="bottom"><img alt="DCM and footholds during a 40 N·s push" src="img/step_timeseries.png"></a></p>
+<p>The DCM (capture point) jumps forward during the push. The step trigger fires when it leaves the support polygon. The swing foot is sent to the predicted DCM at touchdown and re-planned every tick; after landing, the DCM is captured over the new foot and the CoM settles.</p>
+<h3 id="what-it-would-take-on-hardware">What it would take on hardware<a class="headerlink" href="#what-it-would-take-on-hardware" title="Permanent link">¶</a></h3>
+<p>The stepping controller was re-run with hardware-like effects between the plant and the controller, which always keeps the nominal model.</p>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="img/robustness.png" data-desc-position="bottom"><img alt="Robustness of the stepping controller" src="img/robustness.png"></a></p>
+<table>
+<thead>
+<tr>
+<th>Condition</th>
+<th style="text-align: right;">Largest forward push survived</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Nominal</td>
+<td style="text-align: right;">50 N·s</td>
+</tr>
+<tr>
+<td>Plant 20% heavier (upper body) / 20% lighter</td>
+<td style="text-align: right;">50 / 35</td>
+</tr>
+<tr>
+<td>5 / 10 / 20 ms state latency</td>
+<td style="text-align: right;">55 / 45 / 20</td>
+</tr>
+<tr>
+<td>2 / 5 / 10 ms actuator torque lag</td>
+<td style="text-align: right;">45 / 50 / 45</td>
+</tr>
+<tr>
+<td>IMU-grade noise / 3× noise</td>
+<td style="text-align: right;">50 / 40</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Latency is the hard limit.</strong> 10 ms is fine; 20 ms cuts push tolerance by 60%. That sets the budget for state estimation plus the control loop on a real robot.</li>
+<li><strong>Torque lag up to 10 ms costs little</strong>, so a current-controlled joint with a few hundred Hz of torque bandwidth is enough. That is the job of my <a href="https://lakshanandsugumar.github.io/projects/actuator-foc-testbed/">actuator FOC testbed</a>.</li>
+<li>Scores sit on a 5 N·s grid and success is not perfectly monotone in impulse, so a one-step difference (55 vs. 50) is within resolution.</li>
+</ul>
+<h2 id="more-clips">More clips<a class="headerlink" href="#more-clips" title="Permanent link">¶</a></h2>
+<div class="grid">
+<figure>
+<video controls="controls" loop="loop" muted="muted" playsinline="playsinline" poster="img/lateral_step_poster.jpg" preload="none" style="max-width:100%"><source src="img/lateral_step.mp4" type="video/mp4"></video>
+<figcaption>Side push, side step</figcaption>
+</figure>
+<figure>
+<video controls="controls" loop="loop" muted="muted" playsinline="playsinline" poster="img/backward_step_poster.jpg" preload="none" style="max-width:100%"><source src="img/backward_step.mp4" type="video/mp4"></video>
+<figcaption>Push from the front, backward step</figcaption>
+</figure>
+<figure>
+<video controls="controls" loop="loop" muted="muted" playsinline="playsinline" poster="img/multi_step_poster.jpg" preload="none" style="max-width:100%"><source src="img/multi_step.mp4" type="video/mp4"></video>
+<figcaption>45 N·s from behind, two steps</figcaption>
+</figure>
+<figure>
+<video controls="controls" loop="loop" muted="muted" playsinline="playsinline" poster="img/pd_baseline_poster.jpg" preload="none" style="max-width:100%"><source src="img/pd_baseline.mp4" type="video/mp4"></video>
+<figcaption>Joint-PD baseline, 25 N·s: falls</figcaption>
+</figure>
+</div>
+<h2 id="how-it-was-built">How it was built<a class="headerlink" href="#how-it-was-built" title="Permanent link">¶</a></h2>
+<ul>
+<li><code>balance/model.py</code>: the MJCF biped. <code>balance/wbc.py</code>: the QP (quadprog) over joint accelerations and four contact forces per sole. <code>balance/controller.py</code>: the four strategies, the DCM law and capture-point stepping. <code>balance/sim.py</code>: episodes, pushes and the imperfection models.</li>
+<li>8 unit tests; the full push grid and robustness study run in about 5 minutes on 4 CPU cores, and every figure and video on this page is regenerated from the saved results by script.</li>
+</ul>
+
+
+
+
+
+
+
+  
+  
+
+
+
+
+  
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden="">
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"></path></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright © 2026 Lakshanand Sugumar · Arizona State University, Polytechnic · <a href="https://www.lakshanand.dev">lakshanand.dev</a>
+    </div>
+  
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+    <a href="https://www.lakshanand.dev" target="_blank" rel="noopener" title="Portfolio" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M16.36 14c.08-.66.14-1.32.14-2s-.06-1.34-.14-2h3.38c.16.64.26 1.31.26 2s-.1 1.36-.26 2m-5.15 5.56c.6-1.11 1.06-2.31 1.38-3.56h2.95a8.03 8.03 0 0 1-4.33 3.56M14.34 14H9.66c-.1-.66-.16-1.32-.16-2s.06-1.35.16-2h4.68c.09.65.16 1.32.16 2s-.07 1.34-.16 2M12 19.96c-.83-1.2-1.5-2.53-1.91-3.96h3.82c-.41 1.43-1.08 2.76-1.91 3.96M8 8H5.08A7.92 7.92 0 0 1 9.4 4.44C8.8 5.55 8.35 6.75 8 8m-2.92 8H8c.35 1.25.8 2.45 1.4 3.56A8 8 0 0 1 5.08 16m-.82-2C4.1 13.36 4 12.69 4 12s.1-1.36.26-2h3.38c-.08.66-.14 1.32-.14 2s.06 1.34.14 2M12 4.03c.83 1.2 1.5 2.54 1.91 3.97h-3.82c.41-1.43 1.08-2.77 1.91-3.97M18.92 8h-2.95a15.7 15.7 0 0 0-1.38-3.56c1.84.63 3.37 1.9 4.33 3.56M12 2C6.47 2 2 6.5 2 12a10 10 0 0 0 10 10 10 10 0 0 0 10-10A10 10 0 0 0 12 2"></path></svg>
+    </a>
+  
+    
+    
+    
+    
+    <a href="https://www.linkedin.com/in/lakshanand-sugumar" target="_blank" rel="noopener" title="LinkedIn" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M416 32H31.9C14.3 32 0 46.5 0 64.3v383.4C0 465.5 14.3 480 31.9 480H416c17.6 0 32-14.5 32-32.3V64.3c0-17.8-14.4-32.3-32-32.3M135.4 416H69V202.2h66.5V416zM102.2 96a38.5 38.5 0 1 1 0 77 38.5 38.5 0 1 1 0-77m282.1 320h-66.4V312c0-24.8-.5-56.7-34.5-56.7-34.6 0-39.9 27-39.9 54.9V416h-66.4V202.2h63.7v29.2h.9c8.9-16.8 30.6-34.5 62.9-34.5 67.2 0 79.7 44.3 79.7 101.9z"></path></svg>
+    </a>
+  
+    
+    
+    
+    
+    <a href="https://github.com/LakshanandSugumar" target="_blank" rel="noopener" title="GitHub" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"></path></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": ".", "features": ["navigation.tabs", "navigation.tabs.sticky", "navigation.top", "navigation.footer", "navigation.indexes", "toc.follow", "content.tabs.link", "content.code.copy"], "search": "assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="assets/javascripts/bundle.d7400e89.min.js"></script>
+      
+        <script src="javascripts/mathjax.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
+      
+    
+  
+<script id="init-glightbox">const lightbox = GLightbox({"touchNavigation": true, "loop": false, "zoomable": true, "draggable": true, "openEffect": "zoom", "closeEffect": "zoom", "slideEffect": "slide"});
+document$.subscribe(()=>{ lightbox.reload(); });
+</script></body></html>
