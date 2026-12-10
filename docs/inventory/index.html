@@ -292,7 +292,7 @@ function renderProduct(d){
      <h1>${esc(d.title)}</h1>
      ${d.result?`<p class="lead">${esc(d.result)}</p>`:d.desc?`<p class="lead">${esc(d.desc)}</p>`:""}
      <div class="runbox"><div class="runlab">Run this</div><div class="cmd"><code id="cmd">${esc(d.run)}</code><button id="copy">Copy</button></div>
-      <div class="note">${d.ours?"This is the exact command that made the video above. No GPU needed.":"Install command from the project. Follow its docs for the demo."}</div></div>
+      <div class="note">${d.ours?("This is the exact command that made the video above."+(d.needs==="GPU"?" Needs an NVIDIA GPU.":" No GPU needed.")):"Install command from the project. Follow its docs for the demo."}</div></div>
      <dl class="specs">${row("Robot",d.robot)}${row("Task",d.task)}${row("Simulator",d.sim)}${row("Policy",d.policy)}${row("Dataset",d.dataset)}${row("Robot model",d.model)}${row("License",d.license)}</dl>
      <div class="acts">${(d.links||[]).map(([k,u])=>`<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">${esc(k)}</a>`).join("")}</div>
     </div>
@@ -301,7 +301,7 @@ function renderProduct(d){
    ${!d.ours&&d.credit?`<div class="credits">Media from <a href="${esc(d.credit)}" target="_blank" rel="noopener">${esc(d.credit)}</a>${d.vtitle?` · Video “${esc(d.vtitle)}” by ${esc(d.vchan)}`:""}</div>`:""}
   </div>`;
   const st=$("#stage");
-  if(d.video){st.innerHTML=`<video src="${esc(d.video)}" poster="${esc(d.poster)}" autoplay muted loop playsinline controls></video>`;$("#cap").textContent="Our recording, real time, CPU only.";}
+  if(d.video){st.innerHTML=`<video src="${esc(d.video)}" poster="${esc(d.poster)}" autoplay muted loop playsinline controls></video>`;$("#cap").textContent=d.needs==="GPU"?"Our recording, real time, trained and simulated on an RTX 4070 laptop GPU.":"Our recording, real time, CPU only.";}
   else if(d.yt&&YT_OK){st.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${esc(d.yt)}?autoplay=1&mute=1&loop=1&playlist=${esc(d.yt)}&rel=0&modestbranding=1&playsinline=1" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen title="Demo video"></iframe>`;$("#cap").textContent=d.vtitle?`“${d.vtitle}”, ${d.vchan}`:"";}
   else if(d.gif){st.innerHTML=`<img src="${esc(d.gif)}" alt="${esc(d.title)} demo">`;$("#cap").textContent="Demo clip from the official README.";}
   else if(d.poster){st.innerHTML=`<img src="${esc(d.poster)}" alt="${esc(d.title)}">`+(d.yt?`<a class="play" href="${ytUrl(d.yt)}" target="_blank" rel="noopener"><span>▶ Play on YouTube</span></a>`:"");}
