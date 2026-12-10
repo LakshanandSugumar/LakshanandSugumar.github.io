@@ -28,6 +28,10 @@ hide:
 
     2,048 humanoids learn to walk at once on one RTX 4070 laptop GPU. MuJoCo MJX / Warp, PPO from scratch in JAX, push recovery. Dec 2026.
 
+-   :material-human: **[Humanoid Push Recovery](https://lakshanandsugumar.github.io/projects/humanoid-balance/)**
+
+    58 kg MuJoCo biped that stays up when shoved: whole-body QP every 2 ms and capture-point stepping. 50 N·s push from behind survived. Nov 2026.
+
 -   :material-robot-outline: **[Robot Test Lab](https://lakshanandsugumar.github.io/projects/robot-test-lab/)**
 
     MuJoCo lab with an in-browser [makerspace](https://lakshanandsugumar.github.io/projects/robot-test-lab/makerspace/): build a product and drop, tilt, shake, heat and discharge it. Kitchen robot 1.0 and a door-opening humanoid. Nov 2026 – now.
@@ -46,7 +50,7 @@ hide:
 
 -   :material-factory: **[Siemens S7-1500 Production Cell](https://lakshanandsugumar.github.io/projects/siemens-production-cell/)**
 
-    S7-GRAPH sequences, WinCC HMI and an OPC UA OEE dashboard. Nov 2026 – now.
+    S7-GRAPH sequences, WinCC HMI and an OPC UA OEE dashboard. Plus a MuJoCo [digital twin](https://lakshanandsugumar.github.io/projects/siemens-production-cell/digital-twin/) that runs the real PLC program. Nov 2026 – now.
 
 -   :material-car-connected: **[ExplainDrive](https://lakshanandsugumar.github.io/projects/explaindrive/)**
 

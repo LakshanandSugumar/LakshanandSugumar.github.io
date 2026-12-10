@@ -41,6 +41,7 @@ theme:
 nav:
   - "Home": index.md
   - "Simulation Run": simulation-run.md
+  - "Digital Twin": digital-twin.md
   - "Cell Design":
     - "Cell & I/O": design/cell-and-io.md
     - "S7-GRAPH Sequences": design/sequences.md

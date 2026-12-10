@@ -15,7 +15,7 @@ hide:
 <p class="meta">Factory I/O · PLCSIM Advanced · TIA Portal · OPC UA · Python / Streamlit</p>
 <p class="tag-row"><span>S7-1500</span><span>S7-GRAPH</span><span>SCL</span><span>WinCC</span><span>OPC UA</span><span>Factory I/O</span><span>Streamlit</span><span>SQLite</span></p>
 
-[Cell design](design/cell-and-io.md){ .md-button .md-button--primary } [Dashboard](software/dashboard.md){ .md-button } [:fontawesome-brands-github: View source files](https://github.com/LakshanandSugumar/siemens-production-cell){ .md-button }
+[Cell design](design/cell-and-io.md){ .md-button .md-button--primary } [Dashboard](software/dashboard.md){ .md-button } [Digital twin](digital-twin.md){ .md-button } [:fontawesome-brands-github: View source files](https://github.com/LakshanandSugumar/siemens-production-cell){ .md-button }
 </div>
 
 <div class="lp-media" markdown>
