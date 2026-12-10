@@ -7,15 +7,15 @@ hide:
 ---
 
 <div class="hero" markdown>
-<p class="eyebrow">IEEE conference paper draft · Robot actuators · Nov 2026</p>
+<p class="eyebrow">IEEE conference paper · under review · Robot actuators · Dec 2026</p>
 
 # Isolating Sensor Faults from Mechanical Events in Robot Joint Actuators
 
 <p class="pitch">A model-based fault detection and isolation scheme for PMSM robot joint actuators that tells sensor faults apart from collisions and payload changes, using only signals the FOC loop already computes.</p>
-<p class="meta">Lakshanand Sugumar · Arizona State University · Work-in-progress draft (simulation results; hardware validation in progress)</p>
+<p class="meta">Lakshanand Sugumar · Arizona State University · Under review (simulation and firmware-in-the-loop results; hardware validation next)</p>
 <p class="tag-row"><span>PMSM</span><span>FOC</span><span>Fault detection & isolation</span><span>Momentum observer</span><span>Back-EMF residual</span></p>
 
-[Read the method](method.md){ .md-button .md-button--primary } [PDF draft](https://github.com/LakshanandSugumar/actuator-fdi-paper/blob/main/main.pdf){ .md-button } [:fontawesome-brands-github: View source files](https://github.com/LakshanandSugumar/actuator-fdi-paper){ .md-button }
+[Read the method](method.md){ .md-button .md-button--primary } [PDF draft](https://github.com/LakshanandSugumar/actuator-fdi-paper/blob/arso-2027/main.pdf){ .md-button } [:fontawesome-brands-github: View source files](https://github.com/LakshanandSugumar/actuator-fdi-paper){ .md-button }
 </div>
 
 <div class="lp-media" markdown>
@@ -26,13 +26,15 @@ hide:
 <div class="stat-row">
   <div class="stat"><span class="num">299 / 300</span><span class="label">Injected faults isolated correctly (sim)</span></div>
   <div class="stat"><span class="num">≤ 0.51 ms</span><span class="label">Encoder-fault detection</span></div>
-  <div class="stat"><span class="num">0</span><span class="label">False alarms in 1 h of normal motion</span></div>
+  <div class="stat"><span class="num">160 / 160</span><span class="label">Faults isolated by the real firmware in the loop</span></div>
   <div class="stat"><span class="num">~3×</span><span class="label">Faster collision detection than following error</span></div>
 </div>
 
 ## Abstract
 
-A joint actuator that stops on every anomaly is safe but unusable, and one that ignores anomalies is dangerous; the right reaction depends on whether the fault is in the sensor or in the mechanics. We present a model-based fault detection and isolation (FDI) scheme for permanent-magnet synchronous motor (PMSM) joint actuators that separates the two classes using only signals the field-oriented control (FOC) loop already computes. A back-EMF voltage residual, built from the commanded *dq* voltages, measured currents, and encoder speed, responds to encoder faults but is structurally insensitive to load torque. A generalized-momentum observer responds to external torque but is trusted only while the voltage residual certifies the encoder. Together with a short angle-free voltage-pulse test, the residuals isolate encoder faults, phase open circuits, collisions, and load changes, and select a class-specific reaction. In a simulation study with model errors of up to \SI{30}{\percent}, 300 Monte Carlo fault trials, and one hour of normal motion, the scheme isolated 299 of 300 faults with no false alarms. Encoder faults raised an alarm within \SI{0.51}{\milli\second} and were isolated in a median of \SI{3.5}{\milli\second}; collisions were detected in a median of \SI{2.3}{\milli\second} against \SI{7.0}{\milli\second} for a following-error check, which also raised false alarms in \SI{22}{\percent} of normal runs. \TBD{One sentence on hardware results.}
+Humanoid and service robots are moving into homes and workplaces, where a faulty joint is a hazard to the people around it. Safety standards prescribe safe states, but which one is safe depends on the fault: a collision with a person calls for compliance, while a failed position sensor makes any angle-based reaction, including compliance, unpredictable. A joint must therefore tell a sensor fault from a mechanical event before it reacts. The paper presents a model-based fault detection and isolation scheme for PMSM joint actuators that separates the two classes using only signals the FOC loop already computes. A back-EMF voltage residual responds to encoder faults but is structurally insensitive to load torque. A generalized-momentum observer responds to external torque but is trusted only while the voltage residual certifies the encoder. With a short angle-free voltage-pulse test, the residuals isolate encoder faults, phase open circuits, collisions and load changes, and select a class-specific reaction.
+
+In a simulation study with up to 30% model error, the scheme isolated 299 of 300 faults with no false alarms in an hour of normal motion; encoder faults raised an alarm within 0.51 ms, and collisions were detected in a median of 2.3 ms against 7.0 ms for a following-error check. The same logic, compiled from the actuator's embedded firmware and run in the loop with a simulated drive, isolated 160 of 160 injected faults, with 12 false collision alarms and no false sensor alarms in 1 hour of normal motion. All 12 came from two fast moves outside the range used to calibrate the thresholds, which points to an acceleration-scaled threshold as the next fix. Hardware validation is the next step.
 
 ## The idea in one picture
 
