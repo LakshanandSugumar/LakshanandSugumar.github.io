@@ -32,6 +32,10 @@ hide:
 
     58 kg MuJoCo biped that stays up when shoved: whole-body QP every 2 ms and capture-point stepping. 50 N·s push from behind survived; 93% of that kept running on its own IMU + leg-kinematics estimate. Nov–Dec 2026.
 
+-   :material-message-text-outline: **[Robot Text Commands](https://lakshanandsugumar.github.io/projects/vla-text-commands/)**
+
+    A vision-language-action robot policy follows 78% of its benchmark commands but 7% of the same commands reworded. A local LLM resolver that runs, asks or refuses fixes it with 0 wrong runs in 80 tests. Dec 2026.
+
 -   :material-robot-outline: **[Robot Test Lab](https://lakshanandsugumar.github.io/projects/robot-test-lab/)**
 
     MuJoCo lab with an in-browser [makerspace](https://lakshanandsugumar.github.io/projects/robot-test-lab/makerspace/): build a product and drop, tilt, shake, heat and discharge it. Kitchen robot 1.0 and a door-opening humanoid. Nov 2026 – now.
