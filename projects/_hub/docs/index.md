@@ -30,7 +30,7 @@ hide:
 
 -   :material-human: **[Humanoid Push Recovery](https://lakshanandsugumar.github.io/projects/humanoid-balance/)**
 
-    58 kg MuJoCo biped that stays up when shoved: whole-body QP every 2 ms and capture-point stepping. 50 N·s push from behind survived. Nov 2026.
+    58 kg MuJoCo biped that stays up when shoved: whole-body QP every 2 ms and capture-point stepping. 50 N·s push from behind survived; 93% of that kept running on its own IMU + leg-kinematics estimate. Nov–Dec 2026.
 
 -   :material-robot-outline: **[Robot Test Lab](https://lakshanandsugumar.github.io/projects/robot-test-lab/)**
 
