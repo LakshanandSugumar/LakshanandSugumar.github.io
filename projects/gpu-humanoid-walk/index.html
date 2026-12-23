@@ -583,8 +583,8 @@
 <p><a class="md-button md-button--primary" href="how-it-works/">How it works</a> <a class="md-button" href="results/">Results</a> <a class="md-button" href="https://github.com/LakshanandSugumar/gpu-humanoid-walk">GitHub</a></p>
 </div>
 <div class="lp-media">
-<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="img/walk.gif" data-desc-position="bottom"><img alt="The robust policy following a scripted sequence of commands: stand, walk, run, turn, sidestep, walk backward." src="img/walk.gif"></a></p>
-<p class="cap">The push-trained policy following a sequence of commands. Full tour: <a href="img/gpu2_robust_tour.mp4">video</a>.</p>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="img/crowd_2048.webp" data-desc-position="bottom"><img alt="2,048 humanoid robots on a 32 by 64 grid standing, then walking forward together, then each following its own random command." src="img/crowd_2048.webp"></a></p>
+<p class="cap">2,048 independent simulations of the same trained policy, rendered together; each robot gets its own command. They stand for 6 s, all walk forward at 0.8 m/s, then each follows its own random speed, sidestep and turn. 4 of 2,048 fell (shown in red). Simulated in 26 s on the laptop GPU. Full video: <a href="img/crowd_2048.mp4">1080p</a>.</p>
 </div>
 <div class="stat-row">
   <div class="stat"><span class="num">700k</span><span class="label">Robot control steps per second on an RTX 4070 laptop (14,000x real time)</span></div>
@@ -625,6 +625,10 @@
 </tr>
 </tbody>
 </table>
+<div class="lp-media">
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="img/walk.gif" data-desc-position="bottom"><img alt="The robust policy following a scripted sequence of commands: stand, walk, run, turn, sidestep, walk backward." src="img/walk.gif"></a></p>
+<p class="cap">One robot up close: the push-trained policy following a sequence of commands. Full tour: <a href="img/gpu2_robust_tour.mp4">video</a>.</p>
+</div>
 <h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">¶</a></h2>
 <ul>
 <li><strong>Speed.</strong> One laptop GPU simulates 700,000 robot control steps (3.5 million physics steps) per second with the Warp backend, 5-7x faster than the JAX backend at large batch sizes and about 280x faster than the same code on a 4-core CPU.</li>
