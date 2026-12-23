@@ -19,8 +19,8 @@ hide:
 </div>
 
 <div class="lp-media" markdown>
-![The robust policy following a scripted sequence of commands: stand, walk, run, turn, sidestep, walk backward.](img/walk.gif)
-<p class="cap">The push-trained policy following a sequence of commands. Full tour: <a href="img/gpu2_robust_tour.mp4">video</a>.</p>
+![2,048 humanoid robots on a 32 by 64 grid standing, then walking forward together, then each following its own random command.](img/crowd_2048.webp)
+<p class="cap">2,048 independent simulations of the same trained policy, rendered together; each robot gets its own command. They stand for 6 s, all walk forward at 0.8 m/s, then each follows its own random speed, sidestep and turn. 4 of 2,048 fell (shown in red). Simulated in 26 s on the laptop GPU. Full video: <a href="img/crowd_2048.mp4">1080p</a>.</p>
 </div>
 
 <div class="stat-row">
@@ -41,6 +41,11 @@ The policy gets a command (walk forward up to 1 m/s, backward, sideways, turn) a
 | **Learning** | PPO I wrote from scratch in JAX: rollouts, GAE, minibatch updates and observation normalisation all on the GPU |
 | **Robustness** | Random kicks to the pelvis, sensor noise, randomised starting pose |
 | **Hardware** | ASUS ROG Zephyrus G14, RTX 4070 Laptop GPU (8 GB), Fedora Linux |
+
+<div class="lp-media" markdown>
+![The robust policy following a scripted sequence of commands: stand, walk, run, turn, sidestep, walk backward.](img/walk.gif)
+<p class="cap">One robot up close: the push-trained policy following a sequence of commands. Full tour: <a href="img/gpu2_robust_tour.mp4">video</a>.</p>
+</div>
 
 ## Results
 
